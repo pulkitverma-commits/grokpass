@@ -12,10 +12,8 @@ export default function AndroidDownload() {
       </svg>
     </Link>
     <Link href="/download#ios" className="op-android-badge op-ios-badge" aria-label="Apple App Store — iOS not yet available" title="iOS not yet available">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-        <rect width="24" height="24" rx="5.5" fill="#087ef5" />
-        <g stroke="#fff" strokeWidth="2.05" strokeLinecap="round" fill="none"><path d="m8.4 4.8 7 12.1M15.5 4.8 7.9 18M5 13.7h14M17.1 19l1 1.7" /></g>
-      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/app-store-icon.svg" alt="" width={28} height={28} aria-hidden="true" />
     </Link>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteShell from '../components/SiteShell';
+import AndroidDownload from '../components/AndroidDownload';
 import Icon, { type IconName } from '../components/Icon';
 
 export const metadata: Metadata = {
@@ -72,6 +73,7 @@ export default function SecretChatPage() {
         <div className="pg-hero-cta">
           <Link href="/chat/new" className="gp-btn">Start a secret chat →</Link>
           <a href="#how" className="gp-btn gp-ghost">How it works</a>
+          <AndroidDownload />
         </div>
       </section>
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import SiteFooter from './components/SiteFooter';
+import AndroidDownload from './components/AndroidDownload';
 import { supabase, accountUser } from '@/lib/supabase';
 import Link from 'next/link';
 import ProcessAnim from './components/ProcessAnim';
@@ -645,6 +646,7 @@ export default function Home() {
             <div className="cta-btns" style={{ justifyContent: 'flex-start', marginTop: 22 }}>
               <Link href="/chat/new" className="gp-btn">Start a secret chat →</Link>
               <Link href="/secret-chat" className="gp-btn gp-ghost">See how it works</Link>
+              <AndroidDownload />
             </div>
           </div>
           <div className="chat-promo-demo" aria-hidden="true">

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AndroidDownload from './AndroidDownload';
 import { SEO_PAGES } from '@/lib/content/seo';
 import { USE_CASES } from '@/lib/content/use-cases';
 
@@ -15,12 +16,14 @@ export default function SiteFooter() {
             </Link>
             <p>Zero-knowledge secret sharing. Encrypted in your browser, deleted after it’s opened.</p>
             <Link href="/#send" className="gp-btn">Send a secret →</Link>
+            <div className="op-android-footer"><AndroidDownload /></div>
           </div>
 
           <nav className="op-footer-col" aria-label="Product">
             <span>Product</span>
             <Link href="/#send">Send a secret</Link>
             <Link href="/secret-chat">Secret Chat</Link>
+            <Link href="/download">Android app</Link>
             <Link href="/#how">How it works</Link>
             <Link href="/#features">Features</Link>
             <Link href="/pricing">Pricing</Link>

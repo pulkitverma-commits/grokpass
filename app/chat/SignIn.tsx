@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import Icon from '../components/Icon';
+import AndroidDownload from '../components/AndroidDownload';
 
 /** Sign-in for chat: passkey first (Face ID / Touch ID / device PIN), existing OnePeek login otherwise. */
 export default function SignIn({ onDone, guest }: { onDone: () => void; guest?: () => void }) {
@@ -28,6 +29,7 @@ export default function SignIn({ onDone, guest }: { onDone: () => void; guest?: 
       <div style={{ height: 10 }} />
       <Link className="c-btn ghost block" href="/login?next=/chat">Email, Google or Microsoft</Link>
       {guest && <p className="c-hint" style={{ marginTop: 14 }}>No account? <button className="c-link" onClick={guest}>Start a Quick Chat as a guest</button></p>}
+      <div className="op-android-signin"><AndroidDownload /></div>
       {err && <p className="c-error">{err}</p>}
     </div>
   );

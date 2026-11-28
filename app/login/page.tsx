@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useEffect, useState } from 'react';
 import SiteFooter from '../components/SiteFooter';
 import Link from 'next/link';
@@ -99,7 +100,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: '#0A0C0F' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--op-bg-0a0c0f, #0A0C0F)' }}>
       <div className="bg-layer" aria-hidden="true">
         <div className="gp-grid" />
         <div className="gp-glow gp-glow-a" />
@@ -113,6 +114,7 @@ export default function LoginPage() {
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
         <Link href="/#send" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>Send a secret →</Link>
+        <ThemeToggle />
       </header>
 
       <main className="auth-wrap">

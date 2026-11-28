@@ -36,6 +36,11 @@ export default function DownloadPage() {
         <p className="pg-sub">Only install the app from this official OnePeek download page. You can continue to use Secret Chat and secret sharing in your browser without installing anything.</p>
         <Link href="/secret-chat" className="gp-btn gp-ghost">Explore Secret Chat</Link>
       </section>
+      <section className="pg-section" id="ios">
+        <h2 className="pg-h2">OnePeek for iPhone and iPad</h2>
+        <p className="pg-sub">The iOS app is not available on the App Store yet. You can use OnePeek and Secret Chat in your browser today.</p>
+        <Link href="/chat" className="gp-btn gp-ghost">Continue in browser</Link>
+      </section>
     </SiteShell>
   );
 }

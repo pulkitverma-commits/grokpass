@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -131,6 +132,7 @@ export default function ChatShell({ children }: { children: React.ReactNode }) {
                 <Link key={n.href} href={n.href} aria-current={(n.href === '/chat' ? path === '/chat' : path.startsWith(n.href)) ? 'page' : undefined}>{n.label}</Link>
               ))}
             </nav>
+            <ThemeToggle />
             <button className="c-panic" onClick={panicExit} title="Panic Exit (Shift+Esc twice)">Exit</button>
           </header>
           <main className={inConvo ? 'c-main c-window' : 'c-main'}>{children}</main>

@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import Link from 'next/link';
 import SiteFooter from './SiteFooter';
 
@@ -23,6 +24,7 @@ export default function SiteShell({ children, wide = true }: { children: React.R
           <Link href="/encryption">Security</Link>
           <Link href="/developers">Developers</Link>
           <Link href="/#send" className="gp-btn">Send a secret →</Link>
+          <ThemeToggle />
         </nav>
       </header>
 

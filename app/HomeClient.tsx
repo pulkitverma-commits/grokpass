@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useState, useEffect, useRef } from 'react';
 import SiteFooter from './components/SiteFooter';
 import AndroidDownload from './components/AndroidDownload';
@@ -318,6 +319,7 @@ export default function Home() {
             )}
           </Link>
           <a href="#send" className="gp-btn">Send a secret →</a>
+          <ThemeToggle />
         </nav>
       </header>
 
@@ -381,7 +383,7 @@ export default function Home() {
                 <label className="field-label">Your file</label>
                 <div className="dropzone" onClick={() => fileRef.current?.click()} onDragOver={e => { e.preventDefault(); e.currentTarget.classList.add('drag'); }} onDragLeave={e => e.currentTarget.classList.remove('drag')} onDrop={e => { e.preventDefault(); e.currentTarget.classList.remove('drag'); const f = e.dataTransfer.files?.[0]; if (f) pickFile(f); }}>
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A3ABB6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>
-                  {file ? (<><span style={{color:'#E6E8EB', fontSize:15}}>{file.name}</span><span style={{color:'#8A93A0', fontSize:13}}>{formatBytes(file.size)} · click to change</span></>) : (<><span style={{fontSize:15, color:'#E6E8EB'}}>Drop a photo or file, or <span style={{color:'var(--gp-accent)', textDecoration:'underline'}}>browse</span></span><span style={{fontSize:13, color:'#8A93A0'}}>Images, PDF, TXT or JSON · up to 50 MB</span></>)}
+                  {file ? (<><span style={{color: 'var(--op-fg-e6e8eb, #E6E8EB)', fontSize:15}}>{file.name}</span><span style={{color: 'var(--op-fg-8a93a0, #8A93A0)', fontSize:13}}>{formatBytes(file.size)} · click to change</span></>) : (<><span style={{fontSize:15, color: 'var(--op-fg-e6e8eb, #E6E8EB)'}}>Drop a photo or file, or <span style={{color:'var(--gp-accent)', textDecoration:'underline'}}>browse</span></span><span style={{fontSize:13, color: 'var(--op-fg-8a93a0, #8A93A0)'}}>Images, PDF, TXT or JSON · up to 50 MB</span></>)}
                   <input ref={fileRef} type="file" accept="image/*,.pdf,.txt,.json" style={{display:'none'}} onChange={e => pickFile(e.target.files?.[0] || null)} />
                 </div>
               </div>
@@ -480,7 +482,7 @@ export default function Home() {
             {error && <p className="warning">{error}</p>}
             {link && (
               <div className="link-result">
-                <p style={{marginBottom:8, fontSize:14, color:'#A3ABB6'}}>{linkViews > 1 ? `Share this link — it works ${linkViews} times:` : 'Share this link — it works once:'}</p>
+                <p style={{marginBottom:8, fontSize:14, color: 'var(--op-fg-a3abb6, #A3ABB6)'}}>{linkViews > 1 ? `Share this link — it works ${linkViews} times:` : 'Share this link — it works once:'}</p>
                 <div className="link-box" title={link}>{link}</div>
                 <div style={{display:'flex', gap:8, marginTop:8}}>
                   <button className="gp-btn gp-ghost" onClick={copyLink} style={{flex:1, justifyContent:'center'}}>{copied ? 'Copied ✓' : 'Copy link'}</button>
@@ -508,7 +510,7 @@ export default function Home() {
                 <div style={{marginTop:14}}>
                   <label className="field-label" htmlFor="gp-email">Email the link</label>
                   <div style={{display:'flex', gap:8}}>
-                    <input id="gp-email" type="email" placeholder="recipient@email.com" value={emailTo} onChange={e => setEmailTo(e.target.value)} style={{flex:1, background:'#0A0C0F', border:'1px solid #262C35', borderRadius:8, padding:'10px 12px', color:'#E6E8EB', fontSize:14}} />
+                    <input id="gp-email" type="email" placeholder="recipient@email.com" value={emailTo} onChange={e => setEmailTo(e.target.value)} style={{flex:1, background: 'var(--op-bg-0a0c0f, #0A0C0F)', border: '1px solid var(--op-bg-262c35, #262C35)', borderRadius:8, padding:'10px 12px', color: 'var(--op-fg-e6e8eb, #E6E8EB)', fontSize:14}} />
                     <button type="button" className={`send-icon ${sending ? 'sending' : ''}`} onClick={sendEmail} disabled={sending || !emailTo.trim()} aria-label={sending ? 'Sending' : 'Send link by email'} title="Send">
                       <svg viewBox="0 0 110 100" width="34" height="31" aria-hidden="true"><polygon points="4,14 108,2 58,98 50,44" fill="currentColor" /></svg>
                     </button>
@@ -522,7 +524,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="problem" className="section-pad" style={{borderTop:'1px solid rgba(255,255,255,0.07)', borderBottom:'1px solid rgba(255,255,255,0.07)', background:'rgba(13,16,20,0.6)'}}>
+      <section id="problem" className="section-pad" style={{borderTop:'1px solid rgba(255,255,255,0.07)', borderBottom:'1px solid rgba(255,255,255,0.07)', background: 'var(--op-alpha-rgba13162006, rgba(13,16,20,0.6))'}}>
         <div className="container problem-grid">
           <div className="problem-copy anim-slide-left">
             <span className="eyebrow">THE PROBLEM</span>

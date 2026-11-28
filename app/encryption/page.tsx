@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import type { Metadata } from 'next';
 import SiteFooter from '../components/SiteFooter';
 import Link from 'next/link';
@@ -52,6 +53,7 @@ export default function EncryptionPage() {
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
         <Link href="/#send" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>Send a secret →</Link>
+        <ThemeToggle />
       </header>
 
       <main className="container ex-main">

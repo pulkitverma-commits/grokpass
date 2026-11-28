@@ -1122,7 +1122,7 @@ html[data-theme="light"] {
 .op-theme-moon { display: none; }
 html[data-theme="light"] .op-theme-sun { display: none; }
 html[data-theme="light"] .op-theme-moon { display: block; }
-html[data-theme="light"] .logo-img, html[data-theme="light"] .c-brand img { filter: brightness(.65) saturate(1.2); }
+html[data-theme="light"] img[src="/onepeek-logo.svg"] { content: url("/onepeek-logo-light.svg"); filter: none; }
 html[data-theme="light"] .gp-btn:not(.gp-ghost) { background: #c8f135; color: #17212a; }
 html[data-theme="light"] .auth-social-btn { background: #fff; border-color: #c5d1dd; color: #17212a; }
 html[data-theme="light"] .gp-grid { opacity: .65; }

@@ -21,8 +21,31 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
+      # Fail before installing dependencies or compiling if release credentials are absent.
+      - name: Check production configuration
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          ONEPEEK_GOOGLE_SERVICES_JSON_B64: ${{ secrets.ONEPEEK_GOOGLE_SERVICES_JSON_B64 }}
+          ONEPEEK_ANDROID_KEYSTORE_B64: ${{ secrets.ONEPEEK_ANDROID_KEYSTORE_B64 }}
+          ONEPEEK_ANDROID_STORE_PASSWORD: ${{ secrets.ONEPEEK_ANDROID_STORE_PASSWORD }}
+          ONEPEEK_ANDROID_KEY_ALIAS: ${{ secrets.ONEPEEK_ANDROID_KEY_ALIAS }}
+          ONEPEEK_ANDROID_KEY_PASSWORD: ${{ secrets.ONEPEEK_ANDROID_KEY_PASSWORD }}
+        run: |
+          required=(EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY ONEPEEK_GOOGLE_SERVICES_JSON_B64 ONEPEEK_ANDROID_KEYSTORE_B64 ONEPEEK_ANDROID_STORE_PASSWORD ONEPEEK_ANDROID_KEY_ALIAS ONEPEEK_ANDROID_KEY_PASSWORD)
+          missing=()
+          for name in "${required[@]}"; do
+            if [[ -z "${!name:-}" ]]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} )); then
+            printf 'Missing production build configuration: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+          echo 'All required production configuration names are present.'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -73,9 +96,11 @@ jobs:
           node -e 'const {createRequire}=require("node:module"); const path=require("node:path"); const req=createRequire(path.resolve("node_modules/expo-constants/scripts/getAppConfig.js")); console.log(req.resolve("expo/config"));'
           echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
       - name: Compile debug APK
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         working-directory: apps/mobile/android
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         with:
           name: onepeek-android-debug
           path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
@@ -84,9 +109,11 @@ jobs:
       # A release-mode APK embeds the JavaScript bundle; unlike the debug APK it
       # does not require a Metro development server. This artifact is QA only.
       - name: Build standalone release-mode test APK
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         working-directory: apps/mobile/android
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
       - name: Verify standalone test APK
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         shell: bash
         run: |
           apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
@@ -104,6 +131,7 @@ jobs:
             echo 'Release APK must not be debuggable'; exit 1
           fi
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         with:
           name: onepeek-android-standalone-qa-not-for-distribution
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk

@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useEffect, useRef, useState } from 'react';
 import SiteFooter from '@/app/components/SiteFooter';
 import { useParams } from 'next/navigation';
@@ -434,10 +435,10 @@ export default function RevealPage() {
       )}
       {header?.type === 'file' && fileUrl && !isImage && (
         <div className="file-card">
-          <Icon name="file" size={24} style={{ color: '#A3ABB6' }} />
+          <Icon name="file" size={24} style={{ color: 'var(--op-fg-a3abb6, #A3ABB6)' }} />
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <span style={{ color: '#F4F5F6', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{header.name}</span>
-            <span style={{ color: '#8A93A0', fontSize: 13 }}>{formatBytes(header.size)}</span>
+            <span style={{ color: 'var(--op-fg-f4f5f6, #F4F5F6)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{header.name}</span>
+            <span style={{ color: 'var(--op-fg-8a93a0, #8A93A0)', fontSize: 13 }}>{formatBytes(header.size)}</span>
           </div>
         </div>
       )}
@@ -445,7 +446,7 @@ export default function RevealPage() {
   );
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: '#0A0C0F' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--op-bg-0a0c0f, #0A0C0F)' }}>
       <div className="bg-layer" aria-hidden="true">
         <div className="gp-grid" />
         <div className="gp-glow gp-glow-a" />
@@ -461,6 +462,7 @@ export default function RevealPage() {
         <Link href="/" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>
           Send your own →
         </Link>
+        <ThemeToggle />
       </header>
 
       <main style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 80px)', padding: '40px 24px' }}>
@@ -475,12 +477,12 @@ export default function RevealPage() {
 
           <div className="tool-body" style={{ gap: 18 }}>
             {(phase === 'loading') && (
-              <p style={{ color: '#A3ABB6', textAlign: 'center', margin: 0 }}>Checking your link…</p>
+              <p style={{ color: 'var(--op-fg-a3abb6, #A3ABB6)', textAlign: 'center', margin: 0 }}>Checking your link…</p>
             )}
 
             {phase === 'passphrase' && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>This secret is protected</h2>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>This secret is protected</h2>
                 <div className="lock-step">
                   <p><Icon name="lock" size={15} strokeWidth={2} /><span>Enter the passphrase the sender gave you. It’s checked without revealing it, and after 5 wrong tries the secret is deleted.</span></p>
                   <form className="lock-row" onSubmit={e => { e.preventDefault(); unlockWithPassphrase(); }}>
@@ -494,9 +496,9 @@ export default function RevealPage() {
 
             {phase === 'error' && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>Nothing to reveal</h2>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>Nothing to reveal</h2>
                 <p className="warning" style={{ margin: 0 }}>{error}</p>
-                <p style={{ color: '#A3ABB6', fontSize: '0.95rem', margin: 0 }}>
+                <p style={{ color: 'var(--op-fg-a3abb6, #A3ABB6)', fontSize: '0.95rem', margin: 0 }}>
                   OnePeek secrets can be opened a set number of times. After that, they’re permanently deleted.
                 </p>
                 <Link href="/" className="gp-btn" style={{ justifyContent: 'center', textDecoration: 'none', marginTop: 8 }}>
@@ -507,7 +509,7 @@ export default function RevealPage() {
 
             {(phase === 'ready' || phase === 'opening') && header && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>Someone sent you {header.tpl === 'wifi' ? 'Wi-Fi details' : 'a secret'}</h2>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>Someone sent you {header.tpl === 'wifi' ? 'Wi-Fi details' : 'a secret'}</h2>
                 <div className="reveal-meta">
                   <span className="reveal-chip">{header.tpl === 'wifi' ? <><Icon name="wifi" size={13} strokeWidth={2} />Wi-Fi</> : header.type === 'file' ? (isImage ? 'Image' : 'File') : 'Text'}</span>
                   {header.type === 'file' && header.size ? <span className="reveal-chip">{formatBytes(header.size)}</span> : null}
@@ -521,7 +523,7 @@ export default function RevealPage() {
                   {sharesLocation && <span className="reveal-chip loc"><Icon name="pin" size={13} strokeWidth={2} />shares location</span>}
                   {fence && <span className="reveal-chip loc"><Icon name="lock" size={13} strokeWidth={2} />geofenced · {formatDistance(fence.radius)}</span>}
                 </div>
-                <p style={{ color: '#C9CED6', margin: 0, fontSize: '0.95rem' }}>
+                <p style={{ color: 'var(--op-fg-c9ced6, #C9CED6)', margin: 0, fontSize: '0.95rem' }}>
                   It will be decrypted in your browser. {maxViews > 1
                     ? `This link can be opened ${peekViewsLeft} more time${peekViewsLeft === 1 ? '' : 's'}, then it’s deleted from OnePeek.`
                     : 'As soon as you open it, it’s deleted from OnePeek — this link won’t work again.'}
@@ -655,8 +657,8 @@ export default function RevealPage() {
 
             {phase === 'vanished' && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>The secret has vanished</h2>
-                <p style={{ color: '#A3ABB6', fontSize: '0.95rem', margin: 0 }}>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>The secret has vanished</h2>
+                <p style={{ color: 'var(--op-fg-a3abb6, #A3ABB6)', fontSize: '0.95rem', margin: 0 }}>
                   The viewing time set by the sender ran out. It’s gone from this page{finalView ? ' and from OnePeek' : ''}.
                 </p>
                 <Link href="/" className="gp-btn gp-ghost" style={{ justifyContent: 'center', textDecoration: 'none' }}>

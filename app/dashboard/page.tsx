@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import SiteFooter from '../components/SiteFooter';
 import { PlanCard } from '../pricing/PlanButton';
@@ -246,7 +247,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: '#0A0C0F' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--op-bg-0a0c0f, #0A0C0F)' }}>
       <div className="bg-layer" aria-hidden="true">
         <div className="gp-grid" />
         <div className="gp-glow gp-glow-a" />
@@ -278,6 +279,7 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+        <ThemeToggle />
       </header>
 
       <main className="container dash" style={{ position: 'relative', zIndex: 1 }}>

@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useEffect, useState } from 'react';
 import SiteFooter from '@/app/components/SiteFooter';
 import { useParams } from 'next/navigation';
@@ -55,7 +56,7 @@ export default function RespondPage() {
   const expires = req ? new Date(req.expires_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: '#0A0C0F' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--op-bg-0a0c0f, #0A0C0F)' }}>
       <div className="bg-layer" aria-hidden="true">
         <div className="gp-grid" />
         <div className="gp-glow gp-glow-a" />
@@ -68,6 +69,7 @@ export default function RespondPage() {
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
         <Link href="/encryption" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>How it’s encrypted</Link>
+        <ThemeToggle />
       </header>
 
       <main style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 80px)', padding: '40px 24px' }}>
@@ -80,11 +82,11 @@ export default function RespondPage() {
             </div>
           </div>
           <div className="tool-body" style={{ gap: 16 }}>
-            {phase === 'loading' && <p style={{ color: '#A3ABB6', textAlign: 'center', margin: 0 }}>Checking the request…</p>}
+            {phase === 'loading' && <p style={{ color: 'var(--op-fg-a3abb6, #A3ABB6)', textAlign: 'center', margin: 0 }}>Checking the request…</p>}
 
             {phase === 'error' && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>Request unavailable</h2>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>Request unavailable</h2>
                 <p className="warning" style={{ margin: 0 }}>{error}</p>
                 <Link href="/" className="gp-btn" style={{ justifyContent: 'center', textDecoration: 'none' }}>Go to OnePeek</Link>
               </>
@@ -92,7 +94,7 @@ export default function RespondPage() {
 
             {(phase === 'ready' || phase === 'sending') && req && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>{who} is asking you for a secret</h2>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>{who} is asking you for a secret</h2>
                 <div className="req-note">
                   <span>They asked for</span>
                   <strong>{req.note}</strong>
@@ -118,8 +120,8 @@ export default function RespondPage() {
 
             {phase === 'sent' && (
               <>
-                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: '#F4F5F6' }}>Sent securely</h2>
-                <p style={{ color: '#C9CED6', margin: 0 }}>{who} has been told it’s ready. Only they can open it, and only once. You can close this page.</p>
+                <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 400, color: 'var(--op-fg-f4f5f6, #F4F5F6)' }}>Sent securely</h2>
+                <p style={{ color: 'var(--op-fg-c9ced6, #C9CED6)', margin: 0 }}>{who} has been told it’s ready. Only they can open it, and only once. You can close this page.</p>
                 <Link href="/" className="gp-btn gp-ghost" style={{ justifyContent: 'center', textDecoration: 'none' }}>Send your own secret</Link>
               </>
             )}

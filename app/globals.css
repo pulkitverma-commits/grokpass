@@ -1039,19 +1039,16 @@ section[id] { scroll-margin-top: 90px; }
 @media (prefers-reduced-motion: reduce) { .cpd-msg { animation: none; } }
 @media (max-width: 860px) { .chat-promo { grid-template-columns: 1fr; padding: 24px 20px; gap: 28px; } }
 
-/* Android download entry: local SVG, no tracking or external assets. */
+/* Android download entry: standalone Play Store icon, no external assets. */
 a.op-android-badge {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  border: 1px solid #50535b; border-radius: 9px; padding: 8px 14px;
-  background: #101114; color: #fff; text-decoration: none; line-height: 1.1;
-  min-height: 46px; width: fit-content; max-width: 100%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #50535b; border-radius: 10px;
+  background: #101114; color: #fff; text-decoration: none;
+  width: 46px; height: 46px; flex-shrink: 0; padding: 0;
 }
-a.op-android-badge:hover { background: #24262c; color: #fff; border-color: #9296a0; }
+a.op-android-badge:hover { background: #24262c; border-color: #9296a0; }
 a.op-android-badge:focus-visible { outline: 2px solid #70a7ff; outline-offset: 3px; }
-.op-android-badge svg { flex: 0 0 24px; }
-.op-android-badge span { display: flex; flex-direction: column; text-align: left; gap: 3px; }
-.op-android-badge small { font-size: 9px; letter-spacing: .07em; color: #e4e4e7; }
-.op-android-badge strong { font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; }
+.op-android-badge svg { flex: 0 0 26px; }
 .op-android-footer { margin-top: 12px; }
 .op-android-signin { margin-top: 18px; }
 .op-download-note { font-size: 13px; margin-top: 16px; }

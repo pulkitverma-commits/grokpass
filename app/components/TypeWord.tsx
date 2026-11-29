@@ -1,58 +1,81 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
-// Types a word out, holds it, erases it, and repeats. Every `colorMs` the word
-// uses the current logo gradient, preserving the typing animation.
-export default function TypeWord({
-  word,
-  typeMs = 110,
-  eraseMs = 55,
-  holdMs = 2600,
-  gapMs = 450,
-  colorMs = 3000,
-}: {
-  word: string;
-  typeMs?: number;
-  eraseMs?: number;
-  holdMs?: number;
-  gapMs?: number;
-  colorMs?: number;
-}) {
+type Phase = 'still' | 'typing' | 'burning' | 'gap';
+const typeMs = 110;
+const holdMs = 2600;
+const gapMs = 450;
+const staggerMs = 65;
+const smokeMs = 950;
+
+export default function TypeWord({ word }: { word: string }) {
+  const [phase, setPhase] = useState<Phase>('still');
   const [count, setCount] = useState(0);
-  const [erasing, setErasing] = useState(false);
-  const [gradient, setGradient] = useState(false);
-  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: ReturnType<typeof setTimeout>;
+    let typed = 0;
 
-  // Typing / erasing loop.
-  useEffect(() => {
-    if (reduced) { setCount(word.length); return; }
-    let t: ReturnType<typeof setTimeout>;
-    if (!erasing && count >= word.length) t = setTimeout(() => setErasing(true), holdMs);
-    else if (erasing && count <= 0) t = setTimeout(() => setErasing(false), gapMs);
-    else t = setTimeout(() => setCount(c => c + (erasing ? -1 : 1)), erasing ? eraseMs : typeMs);
-    return () => clearTimeout(t);
-  }, [count, erasing, reduced, word, typeMs, eraseMs, holdMs, gapMs]);
+    function start() {
+      clearTimeout(timer);
+      if (motion.matches || !word.length) {
+        setPhase('still');
+        return;
+      }
+      typed = 0;
+      setCount(0);
+      setPhase('typing');
+      timer = setTimeout(type, typeMs);
+    }
 
-  // Colour swap every few seconds.
-  useEffect(() => {
-    const id = setInterval(() => setGradient(g => !g), colorMs);
-    return () => clearInterval(id);
-  }, [colorMs]);
+    function type() {
+      typed += 1;
+      setCount(typed);
+      timer = typed < word.length ? setTimeout(type, typeMs) : setTimeout(burn, holdMs);
+    }
+
+    function burn() {
+      setPhase('burning');
+      timer = setTimeout(() => {
+        setPhase('gap');
+        timer = setTimeout(start, gapMs);
+      }, (word.length - 1) * staggerMs + smokeMs);
+    }
+
+    start();
+    motion.addEventListener('change', start);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener('change', start);
+    };
+  }, [word]);
 
   return (
-    <span className={`type-word${gradient ? ' is-grad' : ''}`}>
+    <span className="type-word" data-phase={phase}>
       <span className="sr-only">{word}</span>
-      <span aria-hidden="true" className="type-text">{word.slice(0, count)}</span>
-      <span aria-hidden="true" className="type-caret" />
+      <span className="type-sizer" aria-hidden="true">{word}</span>
+      <span className="type-ink" aria-hidden="true">
+        <span className="type-text">{phase === 'typing' ? word.slice(0, count) : word}</span>
+        {phase === 'typing' && <span className="type-caret" />}
+      </span>
+      {phase === 'burning' && (
+        <span className="type-burn" aria-hidden="true" style={{ '--smoke-time': `${smokeMs}ms` } as CSSProperties}>
+          {Array.from(word, (letter, i) => (
+            <span
+              key={i}
+              className="type-ash"
+              style={{
+                '--ink-mix': `${100 - (i * 100) / Math.max(1, word.length - 1)}%`,
+                '--delay': `${i * staggerMs}ms`,
+              } as CSSProperties}
+            >
+              {letter}
+            </span>
+          ))}
+        </span>
+      )}
     </span>
   );
 }

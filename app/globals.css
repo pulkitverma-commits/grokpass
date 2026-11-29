@@ -168,7 +168,7 @@ nav a:hover { color: var(--op-fg-fff, #fff); }
 }
 .hero h1 span { color: var(--gp-accent); }
 
-/* Hero typing word: accent ⇄ #FF5757 → #79DEFE gradient every 3s */
+/* Hero typing word uses the new logo gradient. */
 @property --tw-a { syntax: '<color>'; inherits: true; initial-value: #C12B84; }
 @property --tw-b { syntax: '<color>'; inherits: true; initial-value: #C12B84; }
 .hero h1 .type-word {
@@ -1028,7 +1028,7 @@ section[id] { scroll-margin-top: 90px; }
 .cpd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 10px; border-bottom: 1px solid var(--op-bg-1e232a, #1E232A); margin-bottom: 4px; }
 .cpd-head strong { font-weight: 400; color: var(--op-fg-f4f5f6, #F4F5F6); }
 .cpd-head small { flex-basis: 100%; color: var(--op-fg-89db96, #89DB96); font-size: 12px; }
-.cpd-dot { width: 8px; height: 8px; border-radius: 50%; background: #89DB96; box-shadow: 0 0 10px #89DB96; }
+.cpd-dot { width: 8px; height: 8px; border-radius: 50%; background: #89DB96; }
 .cpd-msg { max-width: 78%; padding: 9px 13px; border-radius: 18px; font-size: 14.5px; display: flex; flex-direction: column; gap: 3px; animation: cpdIn .5s ease both; }
 .cpd-msg em { font-style: normal; font-size: 11px; opacity: .7; font-family: 'Geist Mono', ui-monospace, monospace; }
 .cpd-msg.theirs { align-self: flex-start; background: var(--op-bg-1a1f26, #1A1F26); color: var(--op-fg-e6e8eb, #E6E8EB); border-bottom-left-radius: 6px; }
@@ -1175,8 +1175,8 @@ h1, h2, h3, h4, h5, h6, .section-title, .pg-h2, .c-h1, .lm-title {
 }
 .gp-btn::after { display: none; }
 .gp-ghost:hover { box-shadow: none; }
-.send-icon { color: var(--op-heading); filter: none; }
-.send-icon:hover:not(:disabled) { color: var(--gp-accent); filter: none; }
+.send-icon { background: #15120f; color: #fff; border: 1px solid #393532; border-radius: 8px; filter: none; }
+.send-icon:hover:not(:disabled) { background: var(--op-brand-hover); color: #fff; border-color: transparent; transform: none; filter: none; }
 .send-icon:focus-visible { outline-color: var(--gp-accent); }
 :where(.tool-card,.auth-card,.dash-card,.dash-panel,.plan-card,.info-card,.chat-promo-demo,.ex-demo,.team-card,.playbook) {
  box-shadow: var(--op-card-shadow);
@@ -1191,3 +1191,9 @@ html[data-theme="light"] .code-block { background: #fff; color: var(--text); }
 html[data-theme="light"] .op-android-badge:hover { background: #f4f4f5; border-color: #a5a5a5; }
 html[data-theme="light"] .op-process-demo { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .gp-btn, .tool-card { transition: none; } }
+
+/* Local contrast exceptions for deliberately white dialogs and dark privacy viewers. */
+.lm-card { --op-heading: rgb(21, 18, 15); }
+.c-viewer { --op-heading: #f4f5f6; }
+html[data-theme="light"] .chat .c-viewer { --op-heading: #f4f5f6; }
+.gp-btn:focus-visible, .dash-ref button:focus-visible, .lm-ref button:focus-visible, .send-icon:focus-visible { outline: 2px solid var(--gp-accent); outline-offset: 3px; }

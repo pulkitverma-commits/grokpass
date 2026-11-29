@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>OnePeek</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="panel-header">
+      <a class="brand" href="https://onepeek.io/" target="_blank" rel="noopener noreferrer">
+        <img src="icons/icon-32.png" width="24" height="24" alt="" />
+        <span>OnePeek</span>
+      </a>
+      <button id="refresh" class="icon-button" type="button" title="Reload OnePeek" aria-label="Reload OnePeek">↻</button>
+    </header>
+
+    <main class="panel-main">
+      <iframe
+        id="onepeek-frame"
+        title="OnePeek secure sharing"
+        src="https://onepeek.io/?onepeek_extension=1#send"
+        referrerpolicy="no-referrer"
+      ></iframe>
+
+      <section id="fallback" class="fallback" hidden aria-live="polite">
+        <div class="fallback-mark" aria-hidden="true">↗</div>
+        <p class="eyebrow">ONEPEEK</p>
+        <h1>Open OnePeek securely.</h1>
+        <p>The site could not be displayed inside this side panel. Continue in a normal tab without leaving your current work.</p>
+        <a class="primary-button" href="https://onepeek.io/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+        <button id="retry" class="secondary-button" type="button">Try again</button>
+      </section>
+
+      <p id="selection-note" class="selection-note" hidden></p>
+    </main>
+
+    <script src="panel.js"></script>
+  </body>
+</html>

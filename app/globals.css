@@ -899,7 +899,7 @@ input[type="datetime-local"].field-input, input[type="time"].field-input { color
 @media (max-width: 860px) {
   .site-header { flex-wrap: wrap; }
   .site-nav { gap: 14px 18px; font-size: 14px; }
-  .site-nav .gp-btn { display: none; }
+  .site-nav .gp-btn { display: inline-flex; }
 }
 
 .pg-hero { max-width: 820px; display: flex; flex-direction: column; gap: 16px; margin-bottom: 48px; }

@@ -7,8 +7,11 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default function OpengraphImage() {
-  const svg = readFileSync(join(process.cwd(), 'public/onepeek-logo.svg'));
-  const logo = `data:image/svg+xml;base64,${svg.toString('base64')}`;
+  // Satori/next-og does not reliably render the nested <image>/<use> elements in
+  // the SVG logo. Use the existing raster brand asset so WhatsApp and other
+  // link-preview clients receive the logo instead of only the headline.
+  const png = readFileSync(join(process.cwd(), 'public/onepeek-logo.png'));
+  const logo = `data:image/png;base64,${png.toString('base64')}`;
   const grid = 'rgba(255,255,255,0.04)';
   return new ImageResponse(
     (
@@ -27,7 +30,7 @@ export default function OpengraphImage() {
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} width={640} height={169} alt="" />
+        <img src={logo} width={640} height={241} alt="OnePeek" />
         <div style={{ marginTop: 34, fontSize: 50, letterSpacing: -1 }}>Send secrets that disappear.</div>
         <div style={{ marginTop: 20, fontSize: 20, letterSpacing: 3, textTransform: 'uppercase', color: '#A3ABB6' }}>
           Encrypted in your browser · read once · gone

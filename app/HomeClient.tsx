@@ -50,6 +50,17 @@ function formatBytes(n: number) {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+// Keep the generated URL intact for copy/share actions, but show a compact
+// preview in the result card so the default UI stays readable on small screens.
+function compactLink(raw: string) {
+  try {
+    const url = new URL(raw);
+    return `${url.host}${url.pathname}#${url.hash.slice(1, 5)}…`;
+  } catch {
+    return raw.length > 48 ? `${raw.slice(0, 48)}…` : raw;
+  }
+}
+
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [mode, setMode] = useState<'text' | 'file' | 'wifi'>('text');
@@ -539,7 +550,8 @@ export default function Home() {
             {link && (
               <div className="link-result">
                 <p style={{marginBottom:8, fontSize:14, color: 'var(--op-fg-a3abb6, #A3ABB6)'}}>{linkViews > 1 ? `Share this link — it works ${linkViews} times:` : 'Share this link — it works once:'}</p>
-                <div className="link-box" title={link}>{link}</div>
+                <div className="link-box" title={link} aria-label={`Full secure link: ${link}`}>{compactLink(link)}</div>
+                <p className="field-hint" style={{ marginTop: 6 }}>Copy and share still use the full encrypted link.</p>
                 <div style={{display:'flex', gap:8, marginTop:8}}>
                   <button className="gp-btn gp-ghost" onClick={copyLink} style={{flex:1, justifyContent:'center'}}>{copied ? 'Copied ✓' : 'Copy link'}</button>
                   <button className="gp-btn gp-ghost" onClick={() => setShowQr(q => !q)} aria-expanded={showQr} style={{justifyContent:'center'}}><Icon name="qr" size={16} strokeWidth={2} />{showQr ? 'Hide QR' : 'QR code'}</button>

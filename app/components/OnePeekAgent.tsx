@@ -67,7 +67,10 @@ export default function OnePeekAgent() {
         </div>
       )}
       <button type="button" className="onepeek-agent-launcher" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-        <span className="onepeek-agent-orb" aria-hidden="true">✦</span>
+        <span className="onepeek-agent-orb" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/onepeek-favicon.svg" alt="" width={25} height={25} />
+        </span>
         <span>{open ? 'Close' : 'Ask OnePeek'}</span>
       </button>
     </aside>

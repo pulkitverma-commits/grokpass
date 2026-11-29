@@ -1438,6 +1438,7 @@ a.op-ios-badge { width: 34px; height: 34px; }
 .onepeek-agent-launcher { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 16px 8px 10px; border: 1px solid #343b46; border-radius: 999px; background: #15120f; color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.26); }
 .onepeek-agent-launcher:hover { background: var(--op-brand-hover); }
 .onepeek-agent-orb { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--op-grad); color: #fff; }
+.onepeek-agent-orb img { width: 25px; height: 25px; display: block; }
 .onepeek-agent-panel { width: min(390px, calc(100vw - 28px)); overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 18px 60px rgba(0,0,0,.32); }
 .onepeek-agent-head { display: flex; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
 .onepeek-agent-head strong, .onepeek-agent-head span { display: block; }

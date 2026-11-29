@@ -363,6 +363,7 @@ export default function Home() {
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
         <nav className="site-nav" aria-label="Main">
+          <Link href="/">Home</Link>
           <Link href="#how">How it works</Link>
           <Link href="/secret-chat">Secret Chat</Link>
           <Link href="/use-cases">Use cases</Link>

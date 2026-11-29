@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SiteShell from '../components/SiteShell';
 import AndroidDownload from '../components/AndroidDownload';
 import Icon, { type IconName } from '../components/Icon';
+import SecretChatPhone from '../components/SecretChatPhone';
 
 export const metadata: Metadata = {
   title: 'Secret Chat: encrypted chats that disappear · OnePeek',
@@ -66,15 +67,18 @@ export default function SecretChatPage() {
   return (
     <SiteShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <section className="pg-hero">
-        <span className="eyebrow">Secret Chat · Early access</span>
-        <h1>Private chats that <span>leave nothing behind.</span></h1>
-        <p>Start an end-to-end encrypted chat with a link. Messages and files disappear on a timer, guests join without an account, and you can burn the whole chat in one tap.</p>
-        <div className="pg-hero-cta">
-          <Link href="/chat/new" className="gp-btn">Start a secret chat →</Link>
-          <a href="#how" className="gp-btn gp-ghost">How it works</a>
-          <AndroidDownload />
+      <section className="secret-chat-hero">
+        <div className="pg-hero">
+          <span className="eyebrow">Secret Chat · Early access</span>
+          <h1>Private chats that <span>leave nothing behind.</span></h1>
+          <p>Start an end-to-end encrypted chat with a link. Messages and files disappear on a timer, guests join without an account, and you can burn the whole chat in one tap.</p>
+          <div className="pg-hero-cta">
+            <Link href="/chat/new" className="gp-btn">Start a secret chat →</Link>
+            <a href="#how" className="gp-btn gp-ghost">How it works</a>
+            <AndroidDownload />
+          </div>
         </div>
+        <SecretChatPhone />
       </section>
 
       <section className="pg-section">

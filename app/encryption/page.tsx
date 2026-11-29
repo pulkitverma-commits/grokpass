@@ -1,7 +1,6 @@
-import { ThemeToggle } from '@/app/components/ThemePreference';
 import type { Metadata } from 'next';
 import SiteFooter from '../components/SiteFooter';
-import Link from 'next/link';
+import SiteHeader from '../components/SiteHeader';
 import Icon, { type IconName } from '../components/Icon';
 import CryptoDemo from './CryptoDemo';
 import Reveal from './Reveal';
@@ -47,14 +46,7 @@ export default function EncryptionPage() {
         <div className="gp-glow gp-glow-b" />
       </div>
 
-      <header className="container ex-header">
-        <Link href="/" className="logo" aria-label="OnePeek home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
-        </Link>
-        <Link href="/#send" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>Send a secret →</Link>
-        <ThemeToggle />
-      </header>
+      <SiteHeader />
 
       <main className="container ex-main">
         {/* Hero */}

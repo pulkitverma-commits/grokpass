@@ -364,21 +364,6 @@ export default function Home() {
     });
   }
 
-  function replayChatDemo() {
-    setChatBurned(false);
-    setChatPrivacy(false);
-    setChatRevealed(false);
-    setChatPlaying(false);
-    window.requestAnimationFrame(() => setChatPlaying(true));
-  }
-
-  function resetChatDemo() {
-    setChatPlaying(false);
-    setChatBurned(false);
-    setChatPrivacy(false);
-    setChatRevealed(false);
-  }
-
   async function sendEmail() {
     if (!emailTo.trim() || !link) return;
     setSending(true);
@@ -777,10 +762,6 @@ export default function Home() {
             <div className="chat-app-row">
               <span className="chat-app-label">Take Secret Chat with you</span>
               <AndroidDownload />
-            </div>
-            <div className="chat-demo-actions">
-              <button type="button" className="gp-btn" onClick={replayChatDemo}>{chatPlaying ? 'Replay chat demo' : 'Play chat demo'}</button>
-              <button type="button" className="gp-btn gp-ghost" onClick={resetChatDemo}>Reset demo</button>
             </div>
           </div>
           <div className="chat-promo-feed">

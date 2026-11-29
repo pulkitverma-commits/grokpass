@@ -31,7 +31,7 @@ export default function OpensMap({ points, height = 380, onSelect }: { points: O
     let dead = false;
     loadLeaflet(true).then(L => {
       if (dead || !el.current || map.current) return;
-      const m = L.map(el.current, { scrollWheelZoom: false, worldCopyJump: true, minZoom: 2, maxZoom: 19, zoomControl: false }).setView([20, 0], 2);
+      const m = L.map(el.current, { scrollWheelZoom: false, worldCopyJump: true, minZoom: 2, maxZoom: 19, zoomControl: false, attributionControl: false }).setView([20, 0], 2);
       L.control.zoom({ position: 'topright' }).addTo(m);
       addBasemap(L, m);
       group.current = L.markerClusterGroup({

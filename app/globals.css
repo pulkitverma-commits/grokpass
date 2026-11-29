@@ -884,8 +884,6 @@ input[type="datetime-local"].field-input, input[type="time"].field-input { color
 .lf-wrap .leaflet-bar a, .lf-wrap .leaflet-bar a:hover { background: var(--op-alpha-rgba1012159, rgba(10,12,15,.9)); color: var(--op-fg-f4f5f6, #F4F5F6); border-bottom-color: var(--op-bg-262c35, #262C35); }
 .lf-wrap .leaflet-bar a.leaflet-disabled { color: #4E5661; }
 .lf-wrap .leaflet-bar { border: 1px solid var(--op-bg-262c35, #262C35); box-shadow: none; border-radius: 8px; overflow: hidden; }
-.lf-wrap .leaflet-control-attribution { background: var(--op-alpha-rgba10121575, rgba(10,12,15,.75)); color: var(--op-fg-8a93a0, #8A93A0); font-size: 10.5px; }
-.lf-wrap .leaflet-control-attribution a { color: var(--op-fg-a3abb6, #A3ABB6); }
 .lf-wrap .leaflet-popup-content-wrapper, .lf-wrap .leaflet-popup-tip { background: var(--op-bg-11151a, #11151A); color: var(--op-fg-e6e8eb, #E6E8EB); border: 1px solid var(--op-bg-262c35, #262C35); box-shadow: var(--op-card-shadow); }
 .lf-wrap .leaflet-popup-content { margin: 12px 14px; }
 .lf-wrap .leaflet-container a.leaflet-popup-close-button { color: var(--op-fg-8a93a0, #8A93A0); }
@@ -1395,7 +1393,8 @@ html { scroll-behavior: smooth; }
 .trust-intro h2 { margin: 10px 0 14px; max-width: 330px; font-size: clamp(1.8rem, 2.8vw, 2.75rem) !important; line-height: 1.04 !important; color: #15120f !important; }
 .trust-intro p { max-width: 360px; color: #4c4945; font-size: 16px; }
 .trust-logo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.trust-logo-grid span { min-height: 68px; display: grid; place-items: center; padding: 10px; border-right: 1px solid #15120f; border-bottom: 1px solid #15120f; color: #15120f; text-align: center; font-size: clamp(13px, 1.4vw, 18px); font-weight: 700; letter-spacing: -.04em; }
+.trust-logo-grid span { min-height: 68px; display: grid; place-items: center; padding: 10px; border-right: 1px solid #15120f; border-bottom: 1px solid #15120f; color: #000 !important; background: #fff; text-align: center; font-family: var(--op-title-font); font-size: clamp(13px, 1.4vw, 18px); font-weight: 700; letter-spacing: -.04em; -webkit-text-fill-color: #000; }
+.trust-logo-grid img, .trust-logo-grid svg { filter: grayscale(1) brightness(0); }
 .trust-logo-grid span:nth-child(4n) { border-right: 0; }
 .trust-logo-grid span:nth-last-child(-n+4) { border-bottom: 0; }
 .meaning-section { padding: 86px 0 0; }
@@ -1435,10 +1434,10 @@ a.op-ios-badge { width: 34px; height: 34px; }
 
 /* Site-wide OnePeek agent. */
 .onepeek-agent { position: fixed; right: 22px; bottom: 22px; z-index: 90; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.onepeek-agent-launcher { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 16px 8px 10px; border: 1px solid #343b46; border-radius: 999px; background: #15120f; color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.26); }
-.onepeek-agent-launcher:hover { background: var(--op-brand-hover); }
-.onepeek-agent-orb { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--op-grad); color: #fff; }
-.onepeek-agent-orb img { width: 25px; height: 25px; display: block; }
+.onepeek-agent-launcher { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
+.onepeek-agent-launcher:hover { background: transparent; transform: translateY(-2px); }
+.onepeek-agent-launcher:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.onepeek-agent-icon { display: block; width: 34px; height: 34px; }
 .onepeek-agent-panel { width: min(390px, calc(100vw - 28px)); overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 18px 60px rgba(0,0,0,.32); }
 .onepeek-agent-head { display: flex; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
 .onepeek-agent-head strong, .onepeek-agent-head span { display: block; }

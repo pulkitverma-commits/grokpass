@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import SiteFooter from './SiteFooter';
+import SiteHeader from './SiteHeader';
 
 export default function LegalPage({ title, updated, children, eyebrow = 'LEGAL' }: { title: string; updated: string; children: React.ReactNode; eyebrow?: string }) {
   return (
@@ -9,13 +9,7 @@ export default function LegalPage({ title, updated, children, eyebrow = 'LEGAL' 
         <div className="gp-glow gp-glow-a" data-parallax="soft" />
       </div>
 
-      <header className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', position: 'relative', zIndex: 10 }}>
-        <Link href="/" className="logo" aria-label="OnePeek home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
-        </Link>
-        <Link href="/#send" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>Send a secret →</Link>
-      </header>
+      <SiteHeader />
 
       <main className="container legal" style={{ position: 'relative', zIndex: 1 }}>
         <span className="eyebrow">{eyebrow}</span>

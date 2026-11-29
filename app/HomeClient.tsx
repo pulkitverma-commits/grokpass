@@ -1,8 +1,8 @@
 'use client';
 
-import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useState, useEffect, useRef } from 'react';
 import SiteFooter from './components/SiteFooter';
+import SiteHeader from './components/SiteHeader';
 import AndroidDownload from './components/AndroidDownload';
 import { supabase, accountUser } from '@/lib/supabase';
 import Link from 'next/link';
@@ -16,7 +16,6 @@ import GeofencePicker, { type Geofence } from './components/GeofencePicker';
 import MoreControls, { DEFAULT_CONTROLS, toMinutes, type Controls } from './components/MoreControls';
 import { localTz, offsetTz } from '@/lib/time';
 import QrCode from './components/QrCode';
-import UserAvatar from './components/UserAvatar';
 import {
   newKey, encryptBytes, encryptJson, encryptText, randomToken,
   MAX_FILE_BYTES, MAX_TEXT_CHARS, type SecretHeader, type WifiSecret,
@@ -417,27 +416,7 @@ export default function Home() {
         <div className="gp-scan" />
       </div>
 
-      <header className="container site-header">
-        <Link href="/" className="logo" aria-label="OnePeek home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
-        </Link>
-        <nav className="site-nav" aria-label="Main">
-          <Link href="/">Home</Link>
-          <Link href="#how">How it works</Link>
-          <Link href="/secret-chat">Secret Chat</Link>
-          <Link href="/use-cases">Use cases</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/encryption">Encryption</Link>
-          <Link href={user ? '/dashboard' : '/login'} className={`nav-icon${user ? ' has-user' : ''}`} aria-label={user ? 'Dashboard' : 'Log in'} title={user ? 'Dashboard' : 'Log in'}>
-            {user ? <UserAvatar user={user} size={40} /> : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-            )}
-          </Link>
-          <Link href="#send" className="gp-btn">Send a secret →</Link>
-          <ThemeToggle />
-        </nav>
-      </header>
+      <SiteHeader user={user} actionHref="#send" />
 
       <section className="hero container" id="top">
         <div className="hero-left anim-slide-left">

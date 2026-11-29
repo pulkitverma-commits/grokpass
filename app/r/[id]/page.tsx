@@ -1,8 +1,8 @@
 'use client';
 
-import { ThemeToggle } from '@/app/components/ThemePreference';
 import { useEffect, useState } from 'react';
 import SiteFooter from '@/app/components/SiteFooter';
+import SiteHeader from '@/app/components/SiteHeader';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -63,14 +63,7 @@ export default function RespondPage() {
         <div className="gp-glow gp-glow-b" />
       </div>
 
-      <header className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', position: 'relative', zIndex: 10 }}>
-        <Link href="/" className="logo" aria-label="OnePeek home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
-        </Link>
-        <Link href="/encryption" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>How it’s encrypted</Link>
-        <ThemeToggle />
-      </header>
+      <SiteHeader actionHref="/encryption" actionLabel="How it’s encrypted" />
 
       <main style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 80px)', padding: '40px 24px' }}>
         <div className="tool-card" style={{ width: '100%', maxWidth: 620 }}>

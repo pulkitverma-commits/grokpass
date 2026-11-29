@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 // Types a word out, holds it, erases it, and repeats. Every `colorMs` the word
-// alternates between the brand accent and a #FF5757 → #79DEFE gradient.
+// uses the current logo gradient, preserving the typing animation.
 export default function TypeWord({
   word,
   typeMs = 110,

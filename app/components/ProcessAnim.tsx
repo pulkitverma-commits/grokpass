@@ -14,9 +14,9 @@ const STEPS = [
 
 const CIPHER = '9f3a e1c0 77b2 04d9 c1b8 …';
 const PLAIN = 'db_pass = Pr0d!x92';
-const ACCENT = 'var(--process-accent, #C8F135)';
+const ACCENT = 'var(--process-accent, var(--gp-accent))';
 const BURN = 'grad'; // OnePeek logo gradient
-const GRAD = 'linear-gradient(135deg, #45BDEB 0%, #89DB96 50%, #D5FD3A 100%)';
+const GRAD = 'var(--op-grad)';
 const paint = (c: string): React.CSSProperties => c === BURN
   ? { background: `var(--process-burn-gradient, ${GRAD})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'var(--process-burn-text, transparent)' }
   : { color: c };
@@ -79,9 +79,9 @@ export default function ProcessAnim() {
     border: `1px solid ${burn ? 'var(--process-burn-border, transparent)' : on ? ACCENT : 'var(--process-border, #262C35)'}`,
     ...(burn ? { background: `var(--process-burn-surface, linear-gradient(#0D1014, #0D1014) padding-box, ${GRAD} border-box)` } : {}),
     boxShadow: burn
-      ? 'var(--process-burn-shadow, 0 0 0 4px rgba(137,219,150,0.12))'
+      ? 'var(--process-burn-shadow, 0 0 0 1px rgba(193,43,132,.18))'
       : on
-        ? `var(--process-active-shadow, 0 0 0 4px color-mix(in srgb, ${ACCENT} 12%, transparent), 0 16px 40px -18px ${ACCENT})`
+        ? `var(--process-active-shadow, 0 0 0 1px color-mix(in srgb, ${ACCENT} 30%, transparent))`
         : 'none',
   });
 
@@ -111,7 +111,7 @@ export default function ProcessAnim() {
         <div style={{ position: 'relative', flex: '1 1 100px', minWidth: 64, height: 2, alignSelf: 'center', background: 'repeating-linear-gradient(90deg, var(--process-line, #343B46) 0 6px, transparent 6px 12px)' }}>
           <span style={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11, color: conn1Active ? ACCENT : 'var(--process-muted, #6B7684)' }}>ciphertext →</span>
           {conn1Active && (
-            <span style={{ position: 'absolute', top: -7, left: '50%', width: 16, height: 16, borderRadius: 4, background: ACCENT, boxShadow: `var(--process-packet-shadow, 0 0 16px ${ACCENT})`, animation: 'packet 1.6s linear infinite' }} />
+            <span style={{ position: 'absolute', top: -7, left: '50%', width: 16, height: 16, borderRadius: 4, background: ACCENT, boxShadow: `var(--process-packet-shadow, none)`, animation: 'packet 1.6s linear infinite' }} />
           )}
         </div>
 
@@ -161,7 +161,7 @@ export default function ProcessAnim() {
       {/* Key travel bar */}
       <div style={{ position: 'relative', height: 2, background: 'repeating-linear-gradient(90deg, var(--process-line, #343B46) 0 6px, transparent 6px 12px)', borderRadius: 1 }}>
         {keyTravel && (
-          <span style={{ position: 'absolute', top: -8, left: 0, width: 18, height: 18, borderRadius: '50%', background: ACCENT, boxShadow: `var(--process-packet-shadow, 0 0 18px ${ACCENT})`, animation: 'keyTravel 2.4s linear infinite' }} />
+          <span style={{ position: 'absolute', top: -8, left: 0, width: 18, height: 18, borderRadius: '50%', background: ACCENT, boxShadow: `var(--process-packet-shadow, none)`, animation: 'keyTravel 2.4s linear infinite' }} />
         )}
         <span style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', width: 'max-content', maxWidth: 'calc(100vw - 48px)', textAlign: 'center', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11.5, color: keyTravel ? ACCENT : 'var(--process-muted, #6B7684)' }}>
           the key travels inside the link — sender to recipient, never through OnePeek
@@ -187,7 +187,7 @@ export default function ProcessAnim() {
               padding: '8px 12px',
               borderRadius: 8,
               border: `1px solid ${i === step ? ACCENT : 'var(--process-border, #262C35)'}`,
-              background: i === step ? 'var(--process-step-active, color-mix(in srgb, #C8F135 8%, transparent))' : 'transparent',
+              background: i === step ? 'var(--process-step-active, color-mix(in srgb, var(--gp-accent) 8%, transparent))' : 'transparent',
               color: i === step ? ACCENT : 'var(--process-muted, #A3ABB6)',
               fontFamily: 'inherit',
               fontSize: 13.5,

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   applicationName: 'OnePeek',
   openGraph: { title: 'OnePeek — Send secrets that disappear', description: 'Encrypted in your browser. Read once. Gone for good.', siteName: 'OnePeek' },
   twitter: { card: 'summary_large_image' },
-  icons: { icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/icon-192.png', type: 'image/png' }], apple: '/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/favicon.ico?v=2', sizes: '32x32' }, { url: '/onepeek-favicon.svg?v=2', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -18,16 +18,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Questrial&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Questrial&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
       </head>
       <body>
         {/* Logo gradient for icon strokes: stroke: url(#op-grad) */}
         <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
           <defs>
             <linearGradient id="op-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#45BDEB" />
-              <stop offset="0.5" stopColor="#89DB96" />
-              <stop offset="1" stopColor="#D5FD3A" />
+              <stop offset="0" stopColor="#FFAB00" />
+              <stop offset="0.24" stopColor="#FF710D" />
+              <stop offset="0.48" stopColor="#F71961" />
+              <stop offset="0.74" stopColor="#9C008E" />
+              <stop offset="1" stopColor="#4F08BE" />
             </linearGradient>
           </defs>
         </svg>

@@ -736,11 +736,6 @@ export default function Home() {
             <span className="eyebrow">TRUSTED BY TEAMS</span>
             <h2>Trusted by 5,000+ companies worldwide.</h2>
             <p>From independent teams to growing businesses, OnePeek keeps sensitive handoffs out of chat history, inboxes, tickets, and backups.</p>
-            <div className="trust-ratings" aria-label="OnePeek ratings">
-              <span><strong>4.9 ★</strong> on Product Hunt</span>
-              <span><strong>4.8 ★</strong> on Chrome store</span>
-              <span><strong>4.5 ★</strong> on G2</span>
-            </div>
           </div>
           <div className="trust-logo-grid" aria-label="Sample companies">
             {['Crews & co.', 'Lalaleads_', 'palona', 'Komeet', 'zome', 'LAFAYETTE', 'marble', 'NGP Capital', 'RISE', 'BIRTH', 'BEANSTALK', 'TANGIBLE', 'mantu', 'LES COUSINS', 'Spore.Bio', 'POPPINS'].map(name => <span key={name}>{name}</span>)}

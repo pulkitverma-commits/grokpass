@@ -15,7 +15,7 @@ export default function SiteFooter() {
               <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img logo-img-sm" width={114} height={30} />
             </Link>
             <p>Zero-knowledge secret sharing. Encrypted in your browser, deleted after it’s opened.</p>
-            <Link href="/#send" className="gp-btn">Send a secret →</Link>
+            <Link href="/#send" className="footer-primary-link">SEND A SECRET</Link>
             <div className="op-android-footer"><AndroidDownload /></div>
           </div>
 
@@ -29,6 +29,7 @@ export default function SiteFooter() {
             <Link href="/pricing">Pricing</Link>
             <Link href="/integrations">Integrations</Link>
             <Link href="/developers">Developers &amp; API</Link>
+            <Link href="/mcp">MCP for AI agents</Link>
             <Link href="/refer">Refer a friend</Link>
           </nav>
 
@@ -57,6 +58,19 @@ export default function SiteFooter() {
         </div>
 
         <div className="op-footer-bottom">
+          <div className="op-footer-socials" aria-label="Social links">
+            <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://www.youtube.com" target="_blank" rel="noreferrer">Youtube</a>
+            <a href="https://x.com" target="_blank" rel="noreferrer">X</a>
+          </div>
+          <div className="op-footer-legal-links">
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms of Service</Link>
+            <a href="mailto:secret@onepeek.io?subject=Cookie%20settings">Cookie settings</a>
+            <span>English <span aria-hidden="true">⌄</span></span>
+          </div>
+        </div>
+        <div className="op-footer-meta">
           <span>© {new Date().getFullYear()} OnePeek</span>
           <span>encrypted in your browser · AES-256-GCM</span>
         </div>

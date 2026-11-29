@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import ThemePreference from './components/ThemePreference';
+import ScrollEffects from './components/ScrollEffects';
+import OnePeekAgent from './components/OnePeekAgent';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://onepeek.io'),
@@ -39,6 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </defs>
         </svg>
         <ThemePreference />
+        <ScrollEffects />
+        <OnePeekAgent />
         {children}
       </body>
     </html>

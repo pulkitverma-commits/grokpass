@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/download' },
 };
 
-// Replace this temporary CI artifact with a permanent public release or the
-// Google Play listing only after the release has been published and verified.
-const ANDROID_BUILD = 'https://github.com/pulkitverma-commits/grokpass/actions/runs/46185650065/artifacts/15281255903';
+// The production APK is published as a stable GitHub Release asset. Keep this URL in one place so
+// the website can be updated to the next signed release without changing the surrounding UI.
+const ANDROID_BUILD = 'https://github.com/pulkitverma-commits/grokpass/releases/download/android-v1.0.0/onepeek-android.apk';
 
 export default function DownloadPage() {
   return (
@@ -20,17 +20,17 @@ export default function DownloadPage() {
         <h1>Your secrets. <span>On your phone.</span></h1>
         <p>Secret Chat, disappearing messages, encrypted files and one-time secret sharing in the OnePeek Android app.</p>
         <div className="pg-hero-cta">
-          <a href={ANDROID_BUILD} className="gp-btn">Download signed Android release →</a>
+          <a href={ANDROID_BUILD} className="gp-btn">Download OnePeek for Android</a>
           <Link href="/chat" className="gp-btn gp-ghost">Continue in browser</Link>
         </div>
-        <p className="op-download-note">Version 1.0.0 · Build 18 · Google Play publication pending.</p>
+        <p className="op-download-note">Version 1.0.0 · Production-signed release · Google Play publication pending.</p>
       </section>
       <section className="pg-section">
         <h2 className="pg-h2">Install the Android app</h2>
-        <p className="pg-sub">This is a production-signed early release for testing. The ZIP includes the APK and Google Play bundle. The download is hosted temporarily on GitHub Actions, may require GitHub sign-in and expires on 26 February 2027. Physical-device and live notification tests are still pending.</p>
+        <p className="pg-sub">This is the production-signed Android release. Download the APK directly to an Android phone; the matching Google Play bundle is retained with the release for store testing. Physical-device and live notification tests should be completed before wider distribution.</p>
         <ol className="step-list">
-          <li><span className="step-num">1</span><span>Download and extract the ZIP on your Android device.</span></li>
-          <li><span className="step-num">2</span><span>Open <code>app-release.apk</code> (not the AAB). If Android prompts, allow installation from the app you opened the file with.</span></li>
+          <li><span className="step-num">1</span><span>Download the Android APK from this page.</span></li>
+          <li><span className="step-num">2</span><span>Open <code>onepeek-android.apk</code>. If Android prompts, allow installation from the app you opened the file with.</span></li>
           <li><span className="step-num">3</span><span>Open OnePeek. Turn off the install permission afterward if you enabled it.</span></li>
         </ol>
         <p className="pg-sub">Only install the app from this official OnePeek download page. You can continue to use Secret Chat and secret sharing in your browser without installing anything.</p>

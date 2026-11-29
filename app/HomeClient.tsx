@@ -181,6 +181,31 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    function focusSecretForm() {
+      document.getElementById('send')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      (document.getElementById('gp-secret') as HTMLTextAreaElement | null)?.focus();
+    }
+
+    function receiveExtensionSelection(event: MessageEvent) {
+      if (window.parent === window || event.source !== window.parent) return;
+      const data = event.data as { source?: unknown; type?: unknown; text?: unknown };
+      if (data?.source !== 'onepeek-chrome-extension' || data?.type !== 'selected-text' || typeof data.text !== 'string') return;
+      const selected = data.text.slice(0, 50000);
+      setMode('text');
+      setText(selected);
+      setError('');
+      focusSecretForm();
+    }
+
+    window.addEventListener('message', receiveExtensionSelection);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('onepeek_extension') === '1' || window.location.hash === '#send') window.setTimeout(focusSecretForm, 80);
+    } catch {}
+    return () => window.removeEventListener('message', receiveExtensionSelection);
+  }, []);
+
+  useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-home-motion]'));
     if (!targets.length) return;
     if (typeof IntersectionObserver === 'undefined') {

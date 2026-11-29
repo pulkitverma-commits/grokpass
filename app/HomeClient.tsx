@@ -81,6 +81,12 @@ export default function Home() {
   const [lastSecret, setLastSecret] = useState<{ id: string; recipient: string } | null>(null);
   const [canShare, setCanShare] = useState(false);
   const [slackCopied, setSlackCopied] = useState(false);
+  const [chatPlaying, setChatPlaying] = useState(true);
+  const [chatBurned, setChatBurned] = useState(false);
+  const [chatPrivacy, setChatPrivacy] = useState(false);
+  const [chatRevealed, setChatRevealed] = useState(false);
+  const [chatPromoVisible, setChatPromoVisible] = useState(false);
+  const chatPromoRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -98,6 +104,22 @@ export default function Home() {
   }
 
   useEffect(() => { setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function'); }, []);
+
+  useEffect(() => {
+    const target = chatPromoRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setChatPromoVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setChatPromoVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.18 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     refCode.current = captureRef();
@@ -263,6 +285,21 @@ export default function Home() {
       setSlackCopied(true);
       setTimeout(() => setSlackCopied(false), 6000);
     });
+  }
+
+  function replayChatDemo() {
+    setChatBurned(false);
+    setChatPrivacy(false);
+    setChatRevealed(false);
+    setChatPlaying(false);
+    window.requestAnimationFrame(() => setChatPlaying(true));
+  }
+
+  function resetChatDemo() {
+    setChatPlaying(false);
+    setChatBurned(false);
+    setChatPrivacy(false);
+    setChatRevealed(false);
   }
 
   async function sendEmail() {
@@ -635,7 +672,7 @@ export default function Home() {
       </section>
 
       <section className="section-pad container">
-        <div className="chat-promo">
+        <div ref={chatPromoRef} className={`chat-promo ${chatPromoVisible ? 'is-in-view' : ''}`}>
           <div className="chat-promo-copy">
             <span className="eyebrow">NEW · SECRET CHAT</span>
             <h2 className="section-title" style={{ marginTop: 12 }}>Need a conversation, not just a secret?</h2>
@@ -648,15 +685,51 @@ export default function Home() {
             <div className="cta-btns" style={{ justifyContent: 'flex-start', marginTop: 22 }}>
               <Link href="/chat/new" className="gp-btn">Start a secret chat →</Link>
               <Link href="/secret-chat" className="gp-btn gp-ghost">See how it works</Link>
+            </div>
+            <div className="chat-app-row">
+              <span className="chat-app-label">Take Secret Chat with you</span>
               <AndroidDownload />
+              <span className="chat-app-note">Android available · iOS coming soon</span>
+            </div>
+            <div className="chat-demo-actions">
+              <button type="button" className="gp-btn" onClick={replayChatDemo}>{chatPlaying ? 'Replay chat demo' : 'Play chat demo'}</button>
+              <button type="button" className="gp-btn gp-ghost" onClick={resetChatDemo}>Reset demo</button>
             </div>
           </div>
-          <div className="chat-promo-demo" aria-hidden="true">
-            <div className="cpd-head"><span className="cpd-dot" /><strong>Secret Chat</strong><small>End-to-end encrypted · 30s after reading</small></div>
-            <div className="cpd-msg theirs">Can you send the vendor login?<em>0:24</em></div>
-            <div className="cpd-msg mine">Sent as a view-once file<em>0:30</em></div>
-            <div className="cpd-msg theirs blurred">Tap to reveal</div>
-            <div className="cpd-burn"><Icon name="flame" size={14} />Burn chat</div>
+          <div className="chat-promo-feed">
+            <div className={`chat-promo-demo ${chatPlaying ? 'is-playing' : ''} ${chatBurned ? 'is-burned' : ''} ${chatPrivacy ? 'is-private' : ''}`} aria-label="Interactive Secret Chat preview">
+              <div className="cpd-head">
+                <div className="cpd-title"><span className="cpd-dot" /><strong>Secret Chat</strong></div>
+                <button type="button" className="cpd-privacy" onClick={() => setChatPrivacy(value => !value)}>{chatPrivacy ? 'Show messages' : 'Privacy screen'}</button>
+                <small>End-to-end encrypted · 30s after reading</small>
+              </div>
+              <div className="cpd-messages" aria-live="polite">
+                <button type="button" className="cpd-msg theirs" onClick={() => setChatPrivacy(false)}>Can you send the vendor login?<em>0:24</em></button>
+                <div className="cpd-msg mine">Sent as a view-once file<em>0:30</em></div>
+                <button type="button" className={`cpd-msg theirs blurred ${chatRevealed ? 'revealed' : ''}`} onClick={() => { setChatRevealed(value => !value); setChatPrivacy(false); }} aria-pressed={chatRevealed}>
+                  {chatRevealed ? 'View-once message revealed' : 'Tap to reveal'}
+                  <em>{chatRevealed ? 'opened · 30s left' : 'view once'}</em>
+                </button>
+              </div>
+              <div className="cpd-burn-row">
+                <span><Icon name="flame" size={14} className="ic-grad" />View-once files disappear after opening</span>
+                <button type="button" className="cpd-burn" onClick={() => { setChatBurned(true); setChatPlaying(false); }}>Burn chat</button>
+              </div>
+              <p className="cpd-status" role="status">
+                {chatBurned ? 'Chat burned · messages and files are no longer available' : chatRevealed ? 'Opened · 30 seconds remaining' : chatPlaying ? 'Conversation animating · view-once file ready' : 'Live · messages disappear after 30 seconds'}
+              </p>
+            </div>
+            <div className="chat-scroll-card">
+              <span className="eyebrow">SCROLL STATE</span>
+              <h3>The left message stays present while the chat story moves.</h3>
+              <p>This section keeps the product story visible while the interactive chat and app actions continue down the right side.</p>
+              <div className="chat-state-grid">
+                <div><strong>Reveal</strong><span>Tap the blurred bubble to preview a view-once message.</span></div>
+                <div><strong>Burn</strong><span>Use Burn chat to show the final destructive state.</span></div>
+                <div><strong>Privacy</strong><span>Toggle Privacy screen to simulate blurred content.</span></div>
+                <div><strong>Apps</strong><span>Download actions stay grouped with the product story.</span></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

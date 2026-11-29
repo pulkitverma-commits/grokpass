@@ -7,8 +7,13 @@ export const metadata: Metadata = {
   title: 'OnePeek — Send secrets that disappear',
   description: 'Zero-knowledge one-time secret sharing. Encrypted in your browser, deleted after it’s viewed.',
   applicationName: 'OnePeek',
-  openGraph: { title: 'OnePeek — Send secrets that disappear', description: 'Encrypted in your browser. Read once. Gone for good.', siteName: 'OnePeek' },
-  twitter: { card: 'summary_large_image' },
+  openGraph: {
+    title: 'OnePeek — Send secrets that disappear',
+    description: 'Encrypted in your browser. Read once. Gone for good.',
+    siteName: 'OnePeek',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'OnePeek — send secrets that disappear' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/opengraph-image'] },
   icons: { icon: [{ url: '/favicon.ico?v=2', sizes: '32x32' }, { url: '/onepeek-favicon.svg?v=2', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
 };
 

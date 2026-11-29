@@ -19,7 +19,12 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title: u.seoTitle,
     description: u.description,
     alternates: { canonical: `/use-cases/${u.slug}` },
-    openGraph: { title: u.title, description: u.description, url: `/use-cases/${u.slug}` },
+    openGraph: {
+      title: u.title,
+      description: u.description,
+      url: `/use-cases/${u.slug}`,
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: `OnePeek — ${u.title}` }],
+    },
   };
 }
 

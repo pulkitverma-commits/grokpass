@@ -1400,7 +1400,7 @@ html { scroll-behavior: smooth; }
 .trust-logo-grid span { min-height: 80px; display: grid; place-items: center; padding: 14px; border-right: 1px solid #15120f; border-bottom: 1px solid #15120f; color: #15120f; text-align: center; font-size: clamp(13px, 1.4vw, 18px); font-weight: 700; letter-spacing: -.04em; }
 .trust-logo-grid span:nth-child(4n) { border-right: 0; }
 .trust-logo-grid span:nth-last-child(-n+4) { border-bottom: 0; }
-.meaning-section { width: min(1200px, calc(100% - 48px)); margin: 32px auto 0; padding: 86px 0 0; border: 1px solid #15120f; }
+.meaning-section { padding: 86px 0 0; }
 .reference-heading { margin: 14px 0 54px; color: #15120f !important; font-size: clamp(3.5rem, 7.5vw, 7.7rem) !important; line-height: .92 !important; letter-spacing: -.07em; max-width: 950px; }
 .meaning-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #15120f; border-left: 1px solid #15120f; }
 .meaning-card { min-height: 340px; padding: 24px 20px 16px; border-right: 1px solid #15120f; border-bottom: 1px solid #15120f; display: flex; flex-direction: column; }

@@ -55,7 +55,7 @@ export function addBasemap(L: L, map: Leaflet.Map) {
   } else {
     raster();
   }
-  map.attributionControl.setPrefix(false);
+  map.attributionControl?.setPrefix(false);
 }
 
 export const PIN_SVG = '<svg width="28" height="34" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29s10-9.2 10-17A10 10 0 0 0 2 12c0 7.8 10 17 10 17Z" fill="#D7FF39" stroke="#0A0C0F" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" fill="#0A0C0F"/></svg>';

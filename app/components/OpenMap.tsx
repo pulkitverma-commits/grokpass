@@ -28,7 +28,7 @@ export default function OpenMap({
     let dead = false;
     loadLeaflet().then(L => {
       if (dead || !el.current || map.current) return;
-      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: true, minZoom: 2, maxZoom: 19 }).setView([lat, lon], 13);
+      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false, attributionControl: false, minZoom: 2, maxZoom: 19 }).setView([lat, lon], 13);
       L.control.zoom({ position: 'topright' }).addTo(m);
       addBasemap(L, m);
       layers.current = L.layerGroup().addTo(m);

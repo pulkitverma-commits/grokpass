@@ -66,12 +66,15 @@ export default function OnePeekAgent() {
           <small className="onepeek-agent-note">Never paste a real password or secret into the agent.</small>
         </div>
       )}
-      <button type="button" className="onepeek-agent-launcher" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-        <span className="onepeek-agent-orb" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/onepeek-favicon.svg" alt="" width={25} height={25} />
-        </span>
-        <span>{open ? 'Close' : 'Ask OnePeek'}</span>
+      <button
+        type="button"
+        className="onepeek-agent-launcher"
+        onClick={() => setOpen(value => !value)}
+        aria-expanded={open}
+        aria-label={open ? 'Close OnePeek agent' : 'Open OnePeek agent'}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="onepeek-agent-icon" src="/onepeek-favicon.svg" alt="" width={34} height={34} />
       </button>
     </aside>
   );

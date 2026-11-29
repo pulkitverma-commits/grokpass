@@ -1299,7 +1299,33 @@ header.container nav a {
   line-height: 1.02 !important;
   letter-spacing: -2.6px;
 }
-.hero h1 .type-word { font-size: calc(100% - 1px); }
+.hero h1 .hero-word-line {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  color: inherit;
+}
+.hero h1 .type-word { font-size: calc(100% - 1px); margin-left: .18em; }
+[data-home-motion] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s ease, transform .95s cubic-bezier(.2,.8,.2,1);
+}
+[data-home-motion].is-visible { opacity: 1; transform: none; }
+[data-home-motion].is-visible .leak-card,
+[data-home-motion].is-visible .feat {
+  animation: homeCardRise .72s cubic-bezier(.2,.8,.2,1) both;
+}
+[data-home-motion].is-visible .leak-card:nth-child(2),
+[data-home-motion].is-visible .feat:nth-child(2) { animation-delay: .08s; }
+[data-home-motion].is-visible .leak-card:nth-child(3),
+[data-home-motion].is-visible .feat:nth-child(3) { animation-delay: .16s; }
+[data-home-motion].is-visible .leak-card:nth-child(4),
+[data-home-motion].is-visible .feat:nth-child(4) { animation-delay: .24s; }
+@keyframes homeCardRise {
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 .feat-icon { background: var(--op-grad-soft); border-color: color-mix(in srgb, var(--gp-accent) 28%, transparent); }
 .feat-icon svg, .checks svg, .enc-list svg, .burn-notice svg, .chat-promo svg.ic-grad { stroke: url(#op-grad); }
 .chat-promo .chat-promo-copy, .chat-promo .chat-promo-feed { transition: opacity .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
@@ -1309,4 +1335,9 @@ header.container nav a {
   header.container { margin-top: 8px; border-radius: 18px; }
   header.container nav a { font-size: 14px; }
   .hero h1 { font-size: clamp(3rem, 13vw, 4.4rem) !important; letter-spacing: -1.8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-home-motion] { opacity: 1; transform: none; transition: none; }
+  [data-home-motion].is-visible .leak-card,
+  [data-home-motion].is-visible .feat { animation: none; }
 }

@@ -108,13 +108,15 @@ export default function LoginPage() {
         <div className="gp-scan" />
       </div>
 
-      <header className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', position: 'relative', zIndex: 10 }}>
+      <header className="container site-header">
         <Link href="/" className="logo" aria-label="OnePeek home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
-        <Link href="/#send" className="gp-btn gp-ghost" style={{ textDecoration: 'none' }}>Send a secret →</Link>
-        <ThemeToggle />
+        <nav className="site-nav" aria-label="Main">
+          <Link href="/#send" className="gp-btn gp-ghost">Send a secret →</Link>
+          <ThemeToggle />
+        </nav>
       </header>
 
       <main className="auth-wrap">

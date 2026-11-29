@@ -12,7 +12,6 @@ import Icon from './components/Icon';
 import BrandIcon from './components/BrandIcon';
 import TypeWord from './components/TypeWord';
 import { getClientId, captureRef, isPaid, PLAN_NAME, type Quota } from '@/lib/quota';
-import UserAvatar from './components/UserAvatar';
 import GeofencePicker, { type Geofence } from './components/GeofencePicker';
 import MoreControls, { DEFAULT_CONTROLS, toMinutes, type Controls } from './components/MoreControls';
 import { localTz, offsetTz } from '@/lib/time';
@@ -118,6 +117,24 @@ export default function Home() {
       }
     }, { threshold: 0.18 });
     observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-home-motion]'));
+    if (!targets.length) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      targets.forEach(target => target.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -10% 0px' });
+    targets.forEach(target => observer.observe(target));
     return () => observer.disconnect();
   }, []);
 
@@ -339,23 +356,13 @@ export default function Home() {
         <div className="gp-scan" />
       </div>
 
-      <header className="container" style={{display:'flex', justifyContent:'space-between', alignItems:'center', padding:'16px 24px'}}>
+      <header className="container site-header">
         <Link href="/" className="logo" aria-label="OnePeek home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
-        <nav>
-          <a href="#how">How it works</a>
-          <Link href="/secret-chat">Secret Chat</Link>
-          <Link href="/use-cases">Use cases</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/encryption">Encryption</Link>
-          <Link href={user ? '/dashboard' : '/login'} className={`nav-icon${user ? ' has-user' : ''}`} aria-label={user ? 'Dashboard' : 'Log in'} title={user ? 'Dashboard' : 'Log in'}>
-            {user ? <UserAvatar user={user} size={40} /> : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-            )}
-          </Link>
-          <a href="#send" className="gp-btn">Send a secret →</a>
+        <nav className="site-nav" aria-label="Main">
+          <Link href="/#send" className="gp-btn gp-ghost">Send a secret →</Link>
           <ThemeToggle />
         </nav>
       </header>
@@ -366,7 +373,7 @@ export default function Home() {
             <span className="dot" />
             <span>AES-256-GCM · ZERO-KNOWLEDGE · ONE VIEW ONLY</span>
           </div>
-          <h1 className="anim-fade-up delay-2">Send secrets<br />that <TypeWord word="disappear." /></h1>
+          <h1 className="anim-fade-up delay-2">Send secrets<br /><span className="hero-word-line">that <TypeWord word="disappear." /></span></h1>
           <p className="anim-fade-up delay-3">Zero-knowledge password and photo sharing. Encrypted in your browser. The key never touches our servers. Every secret burns after one view.</p>
           <ul className="checks anim-fade-up delay-4">
             <li><Icon name="check" className="ic-accent" />Encrypted on your device before anything is sent</li>
@@ -561,7 +568,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="problem" className="section-pad" style={{borderTop:'1px solid rgba(255,255,255,0.07)', borderBottom:'1px solid rgba(255,255,255,0.07)', background: 'var(--op-alpha-rgba13162006, rgba(13,16,20,0.6))'}}>
+      <section id="problem" data-home-motion className="section-pad" style={{borderTop:'1px solid rgba(255,255,255,0.07)', borderBottom:'1px solid rgba(255,255,255,0.07)', background: 'var(--op-alpha-rgba13162006, rgba(13,16,20,0.6))'}}>
         <div className="container problem-grid">
           <div className="problem-copy anim-slide-left">
             <span className="eyebrow">THE PROBLEM</span>
@@ -577,7 +584,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" className="section-pad container">
+      <section id="how" data-home-motion className="section-pad container">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20, marginBottom: 32 }}>
           <div>
             <span className="eyebrow">HOW IT WORKS</span>
@@ -588,7 +595,7 @@ export default function Home() {
         <ProcessAnim />
       </section>
 
-      <section id="features" className="section-pad" style={{borderTop:'1px solid rgba(255,255,255,0.07)'}}>
+      <section id="features" data-home-motion className="section-pad" style={{borderTop:'1px solid rgba(255,255,255,0.07)'}}>
         <div className="container">
           <div className="features-head">
             <div>
@@ -633,7 +640,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="encryption" className="section-pad enc-section">
+      <section id="encryption" data-home-motion className="section-pad enc-section">
         <div className="container">
           <div className="enc-grid">
             <div className="enc-copy">
@@ -671,7 +678,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section-pad container">
+      <section data-home-motion className="section-pad container">
         <div ref={chatPromoRef} className={`chat-promo ${chatPromoVisible ? 'is-in-view' : ''}`}>
           <div className="chat-promo-copy">
             <span className="eyebrow">NEW · SECRET CHAT</span>

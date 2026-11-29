@@ -18,12 +18,7 @@ export default function SiteShell({ children, wide = true }: { children: React.R
           <img src="/onepeek-logo.svg" alt="OnePeek" className="logo-img" width={129} height={34} />
         </Link>
         <nav className="site-nav" aria-label="Main">
-          <Link href="/secret-chat">Secret Chat</Link>
-          <Link href="/use-cases">Use cases</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/encryption">Security</Link>
-          <Link href="/developers">Developers</Link>
-          <Link href="/#send" className="gp-btn">Send a secret →</Link>
+          <Link href="/#send" className="gp-btn gp-ghost">Send a secret →</Link>
           <ThemeToggle />
         </nav>
       </header>

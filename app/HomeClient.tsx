@@ -61,6 +61,55 @@ function compactLink(raw: string) {
   }
 }
 
+type MeaningGraphicKind = 'capture' | 'encrypt' | 'control' | 'disappear' | 'understand';
+
+const captureDots: readonly [number, number, number, boolean][] = [
+  [48, 34, 3, false], [66, 28, 3, false], [84, 34, 3, false],
+  [36, 50, 3, false], [56, 46, 3, false], [76, 46, 3, true], [98, 50, 3, false],
+  [28, 68, 3, false], [48, 64, 3, false], [68, 64, 3, false], [88, 68, 3, false],
+  [40, 84, 3, false], [60, 82, 3, false], [80, 84, 3, false],
+  [52, 100, 3, false], [72, 98, 3, false],
+];
+
+function MeaningGraphic({ kind }: { kind: MeaningGraphicKind }) {
+  if (kind === 'capture') {
+    return <svg className="meaning-graphic" viewBox="0 0 126 126" aria-hidden="true">
+      {captureDots.map(([cx, cy, r, active], index) => <circle key={index} cx={cx} cy={cy} r={r} className={active ? 'is-active' : ''} />)}
+    </svg>;
+  }
+  if (kind === 'encrypt') {
+    return <svg className="meaning-graphic" viewBox="0 0 126 126" aria-hidden="true">
+      <ellipse cx="63" cy="34" rx="33" ry="12" />
+      <ellipse cx="63" cy="49" rx="33" ry="12" />
+      <ellipse cx="63" cy="64" rx="33" ry="12" />
+      <path d="M30 64v13c0 7 15 13 33 13s33-6 33-13V64" />
+      <path className="is-filled" d="M30 77v13c0 7 15 13 33 13s33-6 33-13V77c0 7-15 13-33 13S30 84 30 77Z" />
+    </svg>;
+  }
+  if (kind === 'control') {
+    return <svg className="meaning-graphic" viewBox="0 0 126 126" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, row) => Array.from({ length: 7 }, (_, column) => {
+        const active = (row === 1 && column === 2) || (row === 3 && column === 5) || (row === 5 && column === 3) || (row === 6 && column === 6);
+        return <circle key={`${row}-${column}`} cx={27 + column * 12} cy={27 + row * 12} r={active ? 3.6 : 2.8} className={active ? 'is-active' : ''} />;
+      }))}
+    </svg>;
+  }
+  if (kind === 'disappear') {
+    return <svg className="meaning-graphic" viewBox="0 0 160 126" aria-hidden="true">
+      <path d="M20 34h90c11 0 17 4 17 10s-6 10-17 10H38c-11 0-17 4-17 10s6 10 17 10h72c11 0 17 4 17 10s-6 10-17 10H20" />
+      <path d="m112 94 10-10 10 10" />
+      <circle cx="112" cy="34" r="4" className="is-active" />
+    </svg>;
+  }
+  return <svg className="meaning-graphic" viewBox="0 0 126 126" aria-hidden="true">
+    <circle cx="63" cy="63" r="43" />
+    <circle cx="63" cy="63" r="31" />
+    <circle cx="63" cy="63" r="19" />
+    <circle cx="63" cy="63" r="8" />
+    <circle cx="63" cy="63" r="3.5" className="is-active" />
+  </svg>;
+}
+
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [mode, setMode] = useState<'text' | 'file' | 'wifi'>('text');
@@ -731,7 +780,7 @@ export default function Home() {
               ['Control', 'Policies that expire', 'Set views, timers, recipients, locations, and expiry.'],
               ['Disappear', 'Nothing to clean up', 'After it is read, the ciphertext is deleted for good.'],
               ['Understand', 'Simple audit signals', 'Know when a link was opened without storing the secret itself.'],
-            ].map(([label, title, body]) => <div className="meaning-card" key={label}><span>{label}</span><h3>{title}</h3><p>{body}</p><div className={`meaning-mark meaning-${label.toLowerCase()}`} aria-hidden="true" /></div>)}
+            ].map(([label, title, body]) => <div className="meaning-card" key={label}><span>{label}</span><h3>{title}</h3><p>{body}</p><MeaningGraphic kind={label.toLowerCase() as MeaningGraphicKind} /></div>)}
           </div>
         </div>
       </section>
@@ -754,7 +803,6 @@ export default function Home() {
             <div className="chat-app-row">
               <span className="chat-app-label">Take Secret Chat with you</span>
               <AndroidDownload />
-              <span className="chat-app-note">Android available · iOS coming soon</span>
             </div>
             <div className="chat-demo-actions">
               <button type="button" className="gp-btn" onClick={replayChatDemo}>{chatPlaying ? 'Replay chat demo' : 'Play chat demo'}</button>

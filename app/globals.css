@@ -1390,14 +1390,12 @@ html { scroll-behavior: smooth; }
 .reference-section { position: relative; z-index: 1; color: #15120f; background: #fff; }
 .reference-section .eyebrow { color: #15120f !important; }
 .trust-section { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 0; border: 1px solid #15120f; }
-.trust-layout { max-width: none; padding: 0; display: grid; grid-template-columns: minmax(280px, .88fr) minmax(0, 2.12fr); min-height: 330px; }
-.trust-intro { padding: 36px 38px 32px 0; border-right: 1px solid #15120f; display: flex; flex-direction: column; justify-content: center; }
+.trust-layout { max-width: none; padding: 0; display: grid; grid-template-columns: minmax(280px, .88fr) minmax(0, 2.12fr); min-height: 272px; }
+.trust-intro { padding: 34px 38px 34px 40px; border-right: 1px solid #15120f; display: flex; flex-direction: column; justify-content: center; }
 .trust-intro h2 { margin: 10px 0 14px; max-width: 330px; font-size: clamp(1.8rem, 2.8vw, 2.75rem) !important; line-height: 1.04 !important; color: #15120f !important; }
 .trust-intro p { max-width: 360px; color: #4c4945; font-size: 16px; }
-.trust-ratings { display: grid; gap: 6px; margin-top: 18px; font-size: 13px; color: #4c4945; }
-.trust-ratings strong { color: #15120f; margin-right: 6px; }
 .trust-logo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.trust-logo-grid span { min-height: 80px; display: grid; place-items: center; padding: 14px; border-right: 1px solid #15120f; border-bottom: 1px solid #15120f; color: #15120f; text-align: center; font-size: clamp(13px, 1.4vw, 18px); font-weight: 700; letter-spacing: -.04em; }
+.trust-logo-grid span { min-height: 68px; display: grid; place-items: center; padding: 10px; border-right: 1px solid #15120f; border-bottom: 1px solid #15120f; color: #15120f; text-align: center; font-size: clamp(13px, 1.4vw, 18px); font-weight: 700; letter-spacing: -.04em; }
 .trust-logo-grid span:nth-child(4n) { border-right: 0; }
 .trust-logo-grid span:nth-last-child(-n+4) { border-bottom: 0; }
 .meaning-section { padding: 86px 0 0; }

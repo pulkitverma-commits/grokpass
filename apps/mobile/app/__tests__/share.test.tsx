@@ -119,6 +119,7 @@ test('"Make a one-time link instead" opens the secret composer with the shared t
   expect(screen.getByTestId('secret.text').props.value).toBe('hunter2');
   expect(mockSecurity.consumeShare).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith({ kind: 'text', text: 'hunter2' }, { ttlSeconds: 86400, views: 1 }));
   expect(await screen.findByTestId('secret.result')).toBeTruthy();
   expect(chat.send).not.toHaveBeenCalled();
@@ -136,6 +137,7 @@ test('P2-3: a shared file turned into a link is consumed once the link exists (t
   expect(await screen.findByTestId('secret.picked')).toBeTruthy();
   expect(mockSecurity.consumeShare).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith({ kind: 'file', file: expect.objectContaining({ name: 'Passport scan.jpg' }) }, { ttlSeconds: 86400, views: 1 }));
   expect(await screen.findByTestId('secret.result')).toBeTruthy();
   expect(mockSecurity.consumeShare).toHaveBeenCalledTimes(1);

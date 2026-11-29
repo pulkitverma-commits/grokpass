@@ -69,6 +69,7 @@ test('text secret: the chosen options reach createSecretLink; the key is never d
   await fireEvent(screen.getByTestId('secret.guard'), 'valueChange', true);
   await fireEvent(screen.getByTestId('secret.allowCopy'), 'valueChange', false);
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith({ kind: 'text', text: 'The vault code is 9182.' }, { ttlSeconds: 3600, views: 3, timer: 30, guard: true, noCopy: true }));
   expect(await screen.findByTestId('secret.result')).toBeTruthy();
   // Masked on screen: the id may show, the key never does; the QR carries the full link (it is the sharing surface).
@@ -95,12 +96,33 @@ test('defaults: once, 1 day, no timer, no guard, copying allowed → the minimal
   await renderScreen(<SecretScreen />);
   await fireEvent.changeText(await screen.findByTestId('secret.text'), 'hunter2');
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith({ kind: 'text', text: 'hunter2' }, { ttlSeconds: 86400, views: 1 }));
   await screen.findByTestId('secret.result');
   await fireEvent.press(screen.getByTestId('secret.done'));
   await waitFor(() => expect(screen.queryByTestId('secret.result')).toBeNull());
   expect(screen.getByTestId('secret.text').props.value).toBe('');
   expect(screen.queryByText('hunter2')).toBeNull();
+});
+
+test('review keeps the draft intact and passes a recipient lock to the existing secret contract', async () => {
+  await renderScreen(<SecretScreen />);
+  await fireEvent.changeText(await screen.findByTestId('secret.text'), 'keep this draft');
+  await fireEvent(screen.getByTestId('secret.recipientLock'), 'valueChange', true);
+  await fireEvent.changeText(screen.getByTestId('secret.recipient'), 'recipient@example.com');
+  await fireEvent.press(screen.getByTestId('secret.link'));
+  expect(await screen.findByTestId('secret.review')).toBeTruthy();
+  expect(screen.getByTestId('secret.text').props.value).toBe('keep this draft');
+  expect(screen.getByText('recipient@example.com')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('secret.review.edit'));
+  expect(screen.queryByTestId('secret.review')).toBeNull();
+  expect(screen.getByTestId('secret.text').props.value).toBe('keep this draft');
+  await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
+  await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith(
+    { kind: 'text', text: 'keep this draft' },
+    { ttlSeconds: 86400, views: 1, lockEmail: 'recipient@example.com' },
+  ));
 });
 
 test('file secret: the picked file goes as a FileSource with noSave when saving is off, and the picker copy is deleted after', async () => {
@@ -111,6 +133,7 @@ test('file secret: the picked file goes as a FileSource with noSave when saving 
   expect(screen.queryByTestId('secret.allowCopy')).toBeNull();
   await fireEvent(screen.getByTestId('secret.allowSave'), 'valueChange', false);
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith({ kind: 'file', file: expect.objectContaining({ name: 'passport.png', size: 2_500_000 }) }, { ttlSeconds: 86400, views: 1, noSave: true }));
   await waitFor(() => expect(files().deletePicked).toHaveBeenCalledWith(mockPicked));
   expect(await screen.findByTestId('secret.result')).toBeTruthy();
@@ -127,6 +150,7 @@ test('an oversize pick is refused and its copy deleted; createSecretLink errors 
   secrets.createSecretLink.mockRejectedValueOnce(Object.assign(new Error('failed: quota_exceeded'), { code: 'quota_exceeded' }));
   await fireEvent.changeText(screen.getByTestId('secret.text'), 'x');
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   expect(await screen.findByText('You’ve used this month’s free secrets. See onepeek.io/pricing.')).toBeTruthy();
   expect(screen.queryByTestId('secret.result')).toBeNull();
 });
@@ -145,6 +169,7 @@ test('in a chat: "Send in this chat" hands the text to the room and closes; "Sen
   // Now the link path.
   await fireEvent.changeText(screen.getByTestId('secret.text'), 'second');
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await fireEvent.press(await screen.findByTestId('secret.sendLink'));
   await waitFor(() => expect(onSendLinkInChat).toHaveBeenCalledWith(SECRET_URL));
   expect(onDone).toHaveBeenCalledTimes(2);
@@ -171,6 +196,7 @@ test('Wi-Fi template: network, password and security go as a wifi input; "No pas
   await fireEvent.changeText(screen.getByTestId('secret.wifi.password'), 'Spring2026!');
   await fireEvent(screen.getByTestId('secret.wifi.hidden'), 'valueChange', true);
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledWith({ kind: 'wifi', wifi: { ssid: 'Office-5G', password: 'Spring2026!', security: 'WPA', hidden: true } }, { ttlSeconds: 86400, views: 1 }));
   await screen.findByTestId('secret.result');
   await fireEvent.press(screen.getByTestId('secret.done'));

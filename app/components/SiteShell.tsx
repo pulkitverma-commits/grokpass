@@ -7,9 +7,9 @@ export default function SiteShell({ children, wide = true }: { children: React.R
   return (
     <div className="site-page">
       <div className="bg-layer" aria-hidden="true">
-        <div className="gp-grid" />
-        <div className="gp-glow gp-glow-a" />
-        <div className="gp-glow gp-glow-b" />
+        <div className="gp-grid" data-parallax="slow" />
+        <div className="gp-glow gp-glow-a" data-parallax="soft" />
+        <div className="gp-glow gp-glow-b" data-parallax="soft" />
       </div>
 
       <header className="container site-header">

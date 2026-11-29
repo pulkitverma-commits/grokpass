@@ -5,8 +5,8 @@ export default function LegalPage({ title, updated, children, eyebrow = 'LEGAL' 
   return (
     <div style={{ position: 'relative', minHeight: '100vh', background: '#0A0C0F' }}>
       <div className="bg-layer" aria-hidden="true">
-        <div className="gp-grid" />
-        <div className="gp-glow gp-glow-a" />
+        <div className="gp-grid" data-parallax="slow" />
+        <div className="gp-glow gp-glow-a" data-parallax="soft" />
       </div>
 
       <header className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', position: 'relative', zIndex: 10 }}>

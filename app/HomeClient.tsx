@@ -362,9 +362,9 @@ export default function Home() {
     <div style={{position:'relative', minHeight:'100vh'}}>
       {/* Animated background */}
       <div className="bg-layer" aria-hidden="true">
-        <div className="gp-grid" />
-        <div className="gp-glow gp-glow-a" />
-        <div className="gp-glow gp-glow-b" />
+        <div className="gp-grid" data-parallax="slow" />
+        <div className="gp-glow gp-glow-a" data-parallax="soft" />
+        <div className="gp-glow gp-glow-b" data-parallax="soft" />
         <div className="gp-scan" />
       </div>
 
@@ -702,6 +702,40 @@ export default function Home() {
         </div>
       </section>
 
+      <section data-home-motion className="reference-section trust-section">
+        <div className="container trust-layout">
+          <div className="trust-intro">
+            <span className="eyebrow">TRUSTED BY TEAMS</span>
+            <h2>Trusted by 5,000+ companies worldwide.</h2>
+            <p>From independent teams to growing businesses, OnePeek keeps sensitive handoffs out of chat history, inboxes, tickets, and backups.</p>
+            <div className="trust-ratings" aria-label="OnePeek ratings">
+              <span><strong>4.9 ★</strong> on Product Hunt</span>
+              <span><strong>4.8 ★</strong> on Chrome store</span>
+              <span><strong>4.5 ★</strong> on G2</span>
+            </div>
+          </div>
+          <div className="trust-logo-grid" aria-label="Sample companies">
+            {['Crews & co.', 'Lalaleads_', 'palona', 'Komeet', 'zome', 'LAFAYETTE', 'marble', 'NGP Capital', 'RISE', 'BIRTH', 'BEANSTALK', 'TANGIBLE', 'mantu', 'LES COUSINS', 'Spore.Bio', 'POPPINS'].map(name => <span key={name}>{name}</span>)}
+          </div>
+        </div>
+      </section>
+
+      <section data-home-motion className="reference-section meaning-section">
+        <div className="container">
+          <span className="eyebrow">A CALMER WAY TO SHARE</span>
+          <h2 className="reference-heading">Consolidate tools.<br />Cut the risk.</h2>
+          <div className="meaning-grid">
+            {[
+              ['Capture', 'One-time links', 'Turn a password, note, photo, or Wi-Fi detail into a secure handoff.'],
+              ['Encrypt', 'Browser-first privacy', 'The secret is encrypted before it leaves your device.'],
+              ['Control', 'Policies that expire', 'Set views, timers, recipients, locations, and expiry.'],
+              ['Disappear', 'Nothing to clean up', 'After it is read, the ciphertext is deleted for good.'],
+              ['Understand', 'Simple audit signals', 'Know when a link was opened without storing the secret itself.'],
+            ].map(([label, title, body]) => <div className="meaning-card" key={label}><span>{label}</span><h3>{title}</h3><p>{body}</p><div className={`meaning-mark meaning-${label.toLowerCase()}`} aria-hidden="true" /></div>)}
+          </div>
+        </div>
+      </section>
+
       <section data-home-motion className="section-pad container">
         <div ref={chatPromoRef} className={`chat-promo ${chatPromoVisible ? 'is-in-view' : ''}`}>
           <div className="chat-promo-copy">
@@ -762,6 +796,17 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section data-home-motion className="reference-section sales-section">
+        <div className="container sales-panel">
+          <div>
+            <span className="eyebrow">ONEPEEK FOR TEAMS</span>
+            <h2 className="reference-heading">Your entire sales motion.<br />One platform.</h2>
+            <p>Keep every sensitive handoff in one calm, encrypted workflow — from the first request to the final burn.</p>
+          </div>
+          <Link href="/#send" className="sales-cta">Start for free</Link>
         </div>
       </section>
 

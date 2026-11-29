@@ -57,6 +57,8 @@ type Props = {
   onDone: () => void;
 };
 
+type ReviewAction = 'link' | 'chat';
+
 /** Secret text stays out of the keyboard's dictionary and autofill (same flags as the Secret-room composer). */
 const SECRET_INPUT = { autoCorrect: false, spellCheck: false, autoCapitalize: 'none', autoComplete: 'off', importantForAutofill: 'no', textContentType: 'none' } as const;
 
@@ -71,6 +73,9 @@ export function SecretComposer({ target, initialText = '', initialFile = null, f
   const [guard, setGuard] = useState(false);
   const [allowCopy, setAllowCopy] = useState(true);
   const [allowSave, setAllowSave] = useState(true);
+  const [lockRecipient, setLockRecipient] = useState(false);
+  const [lockEmail, setLockEmail] = useState('');
+  const [review, setReview] = useState<ReviewAction | null>(null);
   const [busy, setBusy] = useState<'link' | 'chat' | null>(null);
   const [err, setErr] = useState('');
   const [link, setLink] = useState<SecretLink | null>(null);
@@ -101,12 +106,23 @@ export function SecretComposer({ target, initialText = '', initialFile = null, f
     if (guard) o.guard = true;
     if (!isFile && !allowCopy) o.noCopy = true;
     if (isFile && !allowSave) o.noSave = true;
+    if (lockRecipient) o.lockEmail = lockEmail.trim();
     return o;
+  }
+
+  function requestReview(action: ReviewAction) {
+    if (!canSend || tooLong || busy) return;
+    if (action === 'link' && lockRecipient && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lockEmail.trim())) {
+      setErr('Enter the recipient’s email address to use recipient lock.');
+      return;
+    }
+    setErr('');
+    setReview(action);
   }
 
   async function makeLink() {
     if (!canSend || tooLong || busy) return;
-    setErr(''); setBusy('link');
+    setReview(null); setErr(''); setBusy('link');
     const p = picked;
     try {
       const made = await createSecretLink(p ? { kind: 'file', file: fileSource(p) } : isWifi ? wifiInput(wifi) : { kind: 'text', text }, options());
@@ -122,7 +138,7 @@ export function SecretComposer({ target, initialText = '', initialFile = null, f
 
   async function sendInChat() {
     if (!onSendInChat || !canSend || tooLong || busy) return;
-    setErr(''); setBusy('chat');
+    setReview(null); setErr(''); setBusy('chat');
     try {
       // In a chat a Wi-Fi secret is plain text (the viewer's QR exists only for links).
       const wifiText = `Wi-Fi: ${wifi.ssid.trim()}${wifi.security === 'nopass' ? ' (no password)' : ` / ${wifi.password}`}${wifi.hidden ? ' (hidden network)' : ''}`;
@@ -209,6 +225,21 @@ export function SecretComposer({ target, initialText = '', initialFile = null, f
       <Text variant="meta" tone="muted" style={styles.hint}>{timer > 0 ? `Once opened, the secret vanishes after ${timer} seconds.` : 'No countdown: the secret stays on screen until the viewer leaves.'}</Text>
 
       <ToggleRow title="Hold to view" sub="Blurred until the viewer presses and holds, with a watermark." value={guard} onChange={setGuard} testID="secret.guard" />
+      <ToggleRow title="Recipient lock" sub="Only this email address can unlock the link with a one-time code." value={lockRecipient} onChange={(v) => { setLockRecipient(v); if (!v) setLockEmail(''); }} testID="secret.recipientLock" />
+      {lockRecipient ? (
+        <Field
+          label="Recipient email"
+          value={lockEmail}
+          onChangeText={(v) => { setLockEmail(v); setErr(''); }}
+          placeholder="name@company.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          testID="secret.recipient"
+        />
+      ) : null}
       {isFile
         ? <ToggleRow title="Allow saving" sub="Off: the viewer can look but not download the file." value={allowSave} onChange={setAllowSave} testID="secret.allowSave" />
         : <ToggleRow title="Allow copying" sub="Off: the viewer gets no Copy button. Nothing stops a camera." value={allowCopy} onChange={setAllowCopy} testID="secret.allowCopy" />}
@@ -221,9 +252,23 @@ export function SecretComposer({ target, initialText = '', initialFile = null, f
       {err ? <Notice tone="error" text={err} testID="secret.error" /> : null}
 
       <View style={styles.actions}>
-        <Button title={busy === 'link' ? 'Encrypting…' : 'Share as link'} icon="link" variant={target && !fixed ? 'ghost' : 'primary'} busy={busy === 'link'} disabled={!canSend || tooLong || busy === 'chat'} onPress={makeLink} testID="secret.link" />
+        <Button title={busy === 'link' ? 'Encrypting…' : 'Share as link'} icon="link" variant={target && !fixed ? 'ghost' : 'primary'} busy={busy === 'link'} disabled={!canSend || tooLong || busy === 'chat'} onPress={() => requestReview('link')} testID="secret.link" />
         {target && onSendInChat && !fixed ? <Button title={busy === 'chat' ? 'Sending…' : 'Send in this chat'} busy={busy === 'chat'} disabled={!canSend || tooLong || busy === 'link'} onPress={sendInChat} testID="secret.sendChat" /> : null}
       </View>
+
+      {review ? (
+        <ReviewSheet
+          action={review}
+          isFile={isFile}
+          isWifi={isWifi}
+          viewsLabel={viewsLabel}
+          expiresLabel={expiresLabel}
+          timer={timer}
+          lockEmail={review === 'link' && lockRecipient ? lockEmail.trim() : ''}
+          onEdit={() => setReview(null)}
+          onConfirm={() => { if (review === 'link') void makeLink(); else void sendInChat(); }}
+        />
+      ) : null}
 
       {link ? (
         <SecretLinkSheet
@@ -246,6 +291,54 @@ function ToggleRow({ title, sub, value, onChange, testID }: { title: string; sub
         <Text variant="meta" tone="muted">{sub}</Text>
       </View>
       <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.segOn }} thumbColor={colors.white} accessibilityLabel={title} testID={testID} />
+    </View>
+  );
+}
+
+function ReviewSheet({ action, isFile, isWifi, viewsLabel, expiresLabel, timer, lockEmail, onEdit, onConfirm }: {
+  action: ReviewAction;
+  isFile: boolean;
+  isWifi: boolean;
+  viewsLabel: string;
+  expiresLabel: string;
+  timer: number;
+  lockEmail: string;
+  onEdit: () => void;
+  onConfirm: () => void;
+}) {
+  const content = isFile ? 'Encrypted file' : isWifi ? 'Wi-Fi secret' : 'Text secret';
+  const timerLabel = timer > 0 ? `${timer}s after opening` : 'until the viewer leaves';
+  return (
+    <Sheet open onClose={onEdit} title="Review before sending" testID="secret.review">
+      <View style={styles.reviewHero}>
+        <View style={styles.reviewIcon}><Icon name="shield" size={22} color={colors.accent} /></View>
+        <View style={styles.reviewCopy}>
+          <Text variant="h2" tone="heading">Ready to send</Text>
+          <Text variant="meta" tone="muted">The secret is encrypted on this phone before it leaves.</Text>
+        </View>
+      </View>
+      <View style={styles.reviewCard}>
+        <ReviewRow label="Content" value={content} />
+        <ReviewRow label="Delivery" value={action === 'chat' ? 'Sealed message in this chat' : 'OnePeek link'} />
+        {lockEmail ? <ReviewRow label="Recipient" value={lockEmail} /> : null}
+        {action === 'link' ? <ReviewRow label="Views" value={viewsLabel} /> : null}
+        {action === 'link' ? <ReviewRow label="Expires" value={expiresLabel} /> : null}
+        <ReviewRow label="Viewer timer" value={timerLabel} last />
+      </View>
+      <Text variant="meta" tone="muted" style={styles.reviewNote}>After sending, the secret body won’t be shown again on this screen. Keep the link or open the chat card to share it.</Text>
+      <View style={styles.actions}>
+        <Button title="Edit" variant="ghost" onPress={onEdit} testID="secret.review.edit" />
+        <Button title={action === 'chat' ? 'Send sealed message' : 'Create secure link'} onPress={onConfirm} testID="secret.review.confirm" />
+      </View>
+    </Sheet>
+  );
+}
+
+function ReviewRow({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
+  return (
+    <View style={[styles.reviewRow, !last && styles.reviewDivider]}>
+      <Text variant="meta" tone="muted">{label}</Text>
+      <Text variant="sub" tone="heading" style={styles.reviewValue} numberOfLines={2}>{value}</Text>
     </View>
   );
 }
@@ -317,6 +410,14 @@ const styles = StyleSheet.create({
   burn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: radii.md, backgroundColor: colors.dangerSoft },
   burnText: { flex: 1 },
   actions: { gap: spacing.sm, marginTop: spacing.lg },
+  reviewHero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
+  reviewIcon: { width: 46, height: 46, borderRadius: radii.md, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  reviewCopy: { flex: 1, gap: 2 },
+  reviewCard: { borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.fill, overflow: 'hidden' },
+  reviewRow: { minHeight: 52, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  reviewDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  reviewValue: { flex: 1, textAlign: 'right' },
+  reviewNote: { marginTop: spacing.md },
   linkBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.fill, borderRadius: radii.md, paddingLeft: 14, paddingRight: 6, paddingVertical: 6 },
   link: { flex: 1 },
   errBox: { marginTop: spacing.sm },

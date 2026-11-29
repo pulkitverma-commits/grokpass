@@ -14,6 +14,7 @@ import { ListRow } from '../components/ListRow';
 import { Logo } from '../components/Logo';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
+import { Segmented } from '../components/Segmented';
 import { Text } from '../components/Text';
 import { colors, radii, spacing, touchTarget } from '../theme';
 import { KIND_NAME, KIND_SHORT, countdown, errorCode, roomTitle, shortId } from '@/lib/format';
@@ -35,6 +36,8 @@ export default function ChatsScreen() {
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<'all' | 'unread' | 'secrets'>('all');
+  const [unreadByRoom, setUnreadByRoom] = useState<Record<string, number>>({});
   const [err, setErr] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [admitting, setAdmitting] = useState<string | null>(null);
@@ -50,6 +53,14 @@ export default function ChatsScreen() {
       setRooms(list);
       setNow(Date.now());
       setErr('');
+      // Unread is derived from sealed local message metadata only. Bodies never enter this screen.
+      const unread = await Promise.all(list.map(async (r) => {
+        try {
+          const messages = await chat().messages(r.id);
+          return [r.id, messages.filter((m) => !m.mine && !m.alert && m.expiresAt === null).length] as const;
+        } catch { return [r.id, 0] as const; }
+      }));
+      setUnreadByRoom(Object.fromEntries(unread));
       // Owners see who is waiting at the door. One members() call per owned room; errors just hide the row.
       const owned = list.filter((r) => r.role === 'owner' && r.memberState === 'active');
       const found = await Promise.all(owned.map(async (r) => {
@@ -88,11 +99,15 @@ export default function ChatsScreen() {
 
   const items = useMemo<Item[]>(() => {
     const q = query.trim().toLowerCase();
-    const match = (r: Room) => !q || roomTitle(r).toLowerCase().includes(q) || KIND_NAME[r.kind].toLowerCase().includes(q);
-    const ps: Item[] = q ? [] : pending.map((p) => ({ t: 'pending', p }));
+    const match = (r: Room) => {
+      const textMatch = !q || roomTitle(r).toLowerCase().includes(q) || KIND_NAME[r.kind].toLowerCase().includes(q);
+      const filterMatch = filter === 'all' || (filter === 'secrets' && r.kind === 'secret') || (filter === 'unread' && (unreadByRoom[r.id] ?? 0) > 0);
+      return textMatch && filterMatch;
+    };
+    const ps: Item[] = q || filter !== 'all' ? [] : pending.map((p) => ({ t: 'pending', p }));
     const rs: Item[] = (rooms ?? []).filter(match).map((r) => ({ t: 'room', r }));
     return [...ps, ...rs];
-  }, [rooms, pending, query]);
+  }, [rooms, pending, query, filter, unreadByRoom]);
 
   const header = (
     <View style={styles.top}>
@@ -128,6 +143,17 @@ export default function ChatsScreen() {
         <Text variant="sub" tone="muted" style={styles.sub}>End-to-end encrypted. Gone when the timer runs out.</Text>
       </View>
       <Field value={query} onChangeText={setQuery} placeholder="Search chats on this phone" accessibilityLabel="Search chats on this phone" autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" testID="chats.search" />
+      <Segmented
+        label="Chat filter"
+        value={filter}
+        onChange={setFilter}
+        testID="chats.filter"
+        options={[
+          { value: 'all', label: 'All', testID: 'chats.filter.all' },
+          { value: 'unread', label: 'Unread', testID: 'chats.filter.unread' },
+          { value: 'secrets', label: 'Secrets', testID: 'chats.filter.secrets' },
+        ]}
+      />
       {err ? <View style={styles.err}><Notice tone="error" text={err} /></View> : null}
       <FlatList
         data={items}
@@ -141,6 +167,12 @@ export default function ChatsScreen() {
             <Text variant="sub" tone="muted" center>Loading…</Text>
           ) : query ? (
             <Text variant="sub" tone="muted" center testID="chats.noMatch">No chats match “{query}”.</Text>
+          ) : filter !== 'all' ? (
+            <View style={styles.empty} testID="chats.filterEmpty">
+              <Icon name={filter === 'secrets' ? 'key' : 'eye'} size={30} color={colors.muted} />
+              <Text variant="sub" tone="muted" center>{filter === 'secrets' ? 'No secret chats on this phone.' : 'You’re all caught up.'}</Text>
+              <Button title="Show all chats" variant="ghost" block={false} onPress={() => setFilter('all')} testID="chats.showAll" />
+            </View>
           ) : (
             <View style={styles.empty} testID="chats.empty">
               <Icon name="shield" size={30} color={colors.muted} />
@@ -162,10 +194,12 @@ export default function ChatsScreen() {
             />
           ) : (
             <ListRow
+              style={styles.roomRow}
+              divider={false}
               leading={<Avatar icon={kindIcon(item.r.kind)} accent={item.r.kind === 'secret'} />}
               title={roomTitle(item.r)}
               subtitle={item.r.memberState === 'pending' ? 'Waiting to be let in' : `${KIND_NAME[item.r.kind]} · ends in ${countdown(new Date(item.r.expiresAt).getTime() - now)}`}
-              trailing={<Badge label={KIND_SHORT[item.r.kind]} tone={item.r.kind === 'secret' ? 'secure' : 'neutral'} icon="lock" />}
+              trailing={unreadByRoom[item.r.id] ? <Badge label={`${unreadByRoom[item.r.id]} new`} tone="accent" icon="eye" /> : <Badge label={KIND_SHORT[item.r.kind]} tone={item.r.kind === 'secret' ? 'secure' : 'neutral'} icon="lock" />}
               onPress={() => router.push(`/room/${item.r.id}`)}
               accessibilityLabel={roomTitle(item.r)}
               accessibilityHint={item.r.memberState === 'pending' ? 'Waiting to be let in' : 'Opens the chat'}
@@ -186,10 +220,11 @@ const styles = StyleSheet.create({
   sub: { flex: 1 },
   err: { marginBottom: spacing.md },
   list: { flex: 1, marginHorizontal: -spacing.gutter },
-  listBody: { paddingBottom: spacing.lg },
+  listBody: { paddingBottom: spacing.lg, gap: spacing.xs },
   listEmpty: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl },
   empty: { alignItems: 'center', gap: spacing.lg, padding: spacing.xl, marginHorizontal: spacing.gutter, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   pendingRow: { marginHorizontal: spacing.gutter, marginVertical: spacing.xs, borderRadius: radii.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.ghostBorder },
+  roomRow: { marginHorizontal: spacing.gutter, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   actions: { flexDirection: 'row', gap: spacing.sm },
   secretBtn: { flex: 1 },
   newBtn: { flex: 1.4 },

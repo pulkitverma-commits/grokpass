@@ -37,6 +37,8 @@ export type SecretOptions = {
   guard?: boolean;
   noCopy?: boolean;
   noSave?: boolean;
+  /** Optional recipient email lock. The recipient proves ownership with a one-time code before opening. */
+  lockEmail?: string | null;
 };
 export type SecretLink = { id: string; url: string };
 
@@ -163,6 +165,7 @@ export function isSecretLink(url: string): boolean {
 export async function createSecretLink(input: SecretInput, opts: SecretOptions): Promise<SecretLink> {
   return createSecret(deps(), input, {
     ttlSeconds: opts.ttlSeconds, views: opts.views, timer: opts.timer, guard: opts.guard, noCopy: opts.noCopy, noSave: opts.noSave,
+    lockEmail: opts.lockEmail ?? null,
   });
 }
 

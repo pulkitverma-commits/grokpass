@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock factories must require() */
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import ChatsScreen from '../index';
-import { chat, resetChatMock, room } from '../../test/chat-mock';
+import { chat, message, resetChatMock, room } from '../../test/chat-mock';
 import { resetRouter, router } from '../../test/expo-router-mock';
 import { renderScreen } from '../../test/render';
 
@@ -42,6 +42,20 @@ test('search filters by name and kind', async () => {
   await fireEvent.changeText(screen.getByTestId('chats.search'), 'zzz');
   expect(screen.queryAllByTestId('chats.room')).toHaveLength(0);
   expect(screen.getByTestId('chats.noMatch')).toBeTruthy();
+});
+
+test('Unread and Secrets filters use sealed local message metadata without rendering bodies', async () => {
+  chat.myRooms.mockResolvedValue(ROOMS);
+  chat.messages.mockImplementation(async (id: string) => id === ROOMS[0]!.id ? [message({ body: 'private code', mine: false, expiresAt: null })] : []);
+  await renderScreen(<ChatsScreen />);
+  await screen.findAllByTestId('chats.room');
+  await fireEvent.press(screen.getByTestId('chats.filter.unread'));
+  expect(screen.getAllByTestId('chats.room')).toHaveLength(1);
+  expect(screen.getByText('1 new')).toBeTruthy();
+  expect(screen.queryByText('private code')).toBeNull();
+  await fireEvent.press(screen.getByTestId('chats.filter.secrets'));
+  expect(screen.getAllByTestId('chats.room')).toHaveLength(1);
+  expect(screen.getByText('Vault handover')).toBeTruthy();
 });
 
 test('empty state uses the web copy and routes to New chat', async () => {

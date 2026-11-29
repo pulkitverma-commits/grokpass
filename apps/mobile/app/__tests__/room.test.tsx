@@ -479,6 +479,7 @@ test('U8 attach → Send as a one-time secret: the sheet opens; "Send in this ch
   await fireEvent.press(await screen.findByTestId('attach.secret'));
   await fireEvent.changeText(await screen.findByTestId('secret.text'), 'second');
   await fireEvent.press(screen.getByTestId('secret.link'));
+  await fireEvent.press(await screen.findByTestId('secret.review.confirm'));
   await waitFor(() => expect(secrets.createSecretLink).toHaveBeenCalledTimes(1));
   await fireEvent.press(await screen.findByTestId('secret.sendLink'));
   await waitFor(() => expect(chat.send).toHaveBeenLastCalledWith(ROOM.id, SECRET_URL, 30, undefined, 'uuid-1'));

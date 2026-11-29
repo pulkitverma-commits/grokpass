@@ -116,6 +116,9 @@ export default function ChatsScreen() {
         <Pressable onPress={() => router.push('/join')} accessibilityRole="button" accessibilityLabel="Join with an invite link" style={styles.iconBtn} testID="chats.join">
           <Icon name="qr" size={22} color={colors.text} />
         </Pressable>
+        <Pressable onPress={() => router.push('/secrets')} accessibilityRole="button" accessibilityLabel="Sent secrets" style={styles.iconBtn} testID="chats.sentSecrets">
+          <Icon name="key" size={22} color={colors.text} />
+        </Pressable>
         <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Settings" style={styles.iconBtn} testID="chats.settings">
           <Icon name="settings" size={22} color={colors.text} />
         </Pressable>

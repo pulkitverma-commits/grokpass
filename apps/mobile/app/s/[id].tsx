@@ -54,12 +54,16 @@ const KEPT = ' Nothing has been opened or deleted.';
 const LOCATION_NOTICE = 'The sender asked to see where this is opened. OnePeek on this phone never reads your location, so opening shares only an approximate city from your network.';
 
 type Phase = 'loading' | 'ready' | 'opening' | 'revealed' | 'vanished' | 'cleared' | 'error';
+type Availability = 'incomplete' | 'no_longer_available' | 'expired' | 'already_viewed' | 'revoked' | 'unknown';
 
 const INCOMPLETE = 'This link is incomplete. Ask the sender to share the full link.';
 
 /** The web's wording for a peek or open failure (SecretError codes); unknown codes fall back to the generic line. */
 function secretError(e: unknown): string {
   const code = errorCode(e);
+  if (code === 'expired') return 'This secret expired before it was opened.';
+  if (code === 'already_viewed' || code === 'viewed') return 'This secret has already been viewed.';
+  if (code === 'revoked' || code === 'burned') return 'The sender revoked this secret.';
   if (code === 'gone' || code === 'secret_gone' || code === 'not_found') return friendlyError('secret_gone');
   if (code === 'bad_key' || code === 'decrypt_failed') return friendlyError('bad_key');
   if (code === 'network' || code === 'offline') return `We couldn’t reach OnePeek. Check your connection and try again.${KEPT}`;
@@ -82,6 +86,23 @@ function notYetText(v: string): string {
   return Number.isFinite(at) ? `It unlocks ${new Date(at).toLocaleString()}.` : v;
 }
 
+function availabilityFor(e: unknown): Availability {
+  const code = errorCode(e);
+  if (code === 'expired') return 'expired';
+  if (code === 'already_viewed' || code === 'viewed') return 'already_viewed';
+  if (code === 'revoked' || code === 'burned') return 'revoked';
+  if (code === 'gone' || code === 'secret_gone' || code === 'not_found') return 'no_longer_available';
+  return 'unknown';
+}
+
+function availabilityNotice(state: Availability): string | null {
+  if (state === 'no_longer_available') return 'This link is no longer available. For privacy, OnePeek does not reveal whether it was opened, expired, or revoked.';
+  if (state === 'expired') return 'This link expired before it was opened.';
+  if (state === 'already_viewed') return 'This link has already been viewed and cannot be opened again.';
+  if (state === 'revoked') return 'The sender revoked this link before it could be opened.';
+  return null;
+}
+
 export default function SecretViewerRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const secretId = String(id ?? '');
@@ -100,6 +121,7 @@ export default function SecretViewerRoute() {
   });
   const [phase, setPhase] = useState<Phase>(url ? 'loading' : 'error');
   const [err, setErr] = useState(url ? '' : INCOMPLETE);
+  const [availability, setAvailability] = useState<Availability>(url ? 'unknown' : 'incomplete');
   // A launch URL that arrives after the first render (state adjusted during render, the React pattern).
   const [lastLinking, setLastLinking] = useState(linkingUrl);
   if (linkingUrl !== lastLinking) {
@@ -132,7 +154,7 @@ export default function SecretViewerRoute() {
     let alive = true;
     peekSecretLink(url)
       .then((p) => { forgetLinkingURL(); if (alive) { setPeek(p); setPhase('ready'); } })
-      .catch((e) => { if (alive) { setErr(secretError(e)); setPhase('error'); } });
+      .catch((e) => { if (alive) { setAvailability(availabilityFor(e)); setErr(secretError(e)); setPhase('error'); } });
     return () => { alive = false; };
   }, [url]);
 
@@ -173,7 +195,7 @@ export default function SecretViewerRoute() {
       if (code === 'wait') setLockMsg('Please wait 30 seconds before asking for another code.');
       else if (code === 'too_many') setLockMsg('Too many codes were requested for this secret. Ask the sender for a new link.');
       else if (code === 'not_configured' || code === 'feature_unavailable') setLockMsg('Email codes aren’t available right now. Please try again later.');
-      else if (code === 'gone') { setErr(friendlyError('secret_gone')); setPhase('error'); }
+      else if (code === 'gone') { setAvailability(availabilityFor(e)); setErr(friendlyError('secret_gone')); setPhase('error'); }
       else setLockMsg('We couldn’t send a code. Check your connection and try again.');
     } finally { setLockBusy(false); }
   }
@@ -213,7 +235,7 @@ export default function SecretViewerRoute() {
       // The server refused without burning (locked, not yet, offline): back to ready with the reason.
       if (code === 'recipient_locked') { setUnlockToken(''); setCodeSent(false); setLockCode(''); }
       if (keepsReady(code)) { setErr(secretError(e)); setPhase('ready'); return; }
-      setErr(secretError(e)); setPhase('error');
+      setAvailability(availabilityFor(e)); setErr(secretError(e)); setPhase('error');
     }
   }
 
@@ -288,9 +310,9 @@ export default function SecretViewerRoute() {
 
       {phase === 'error' ? (
         <View style={styles.stack} testID="sview.error">
-          <Text variant="h2" tone="heading" accessibilityRole="header">Nothing to reveal</Text>
+          <Text variant="h2" tone="heading" accessibilityRole="header">{availability === 'expired' ? 'Secret expired' : availability === 'already_viewed' ? 'Already viewed' : availability === 'revoked' ? 'Secret revoked' : 'Nothing to reveal'}</Text>
           <Notice tone="error" text={err} />
-          <Text variant="sub" tone="muted">OnePeek secrets can be opened a set number of times. After that, they’re permanently deleted.</Text>
+          <Text variant="sub" tone="muted">{availabilityNotice(availability) ?? 'OnePeek secrets can be opened a set number of times. After that, they’re permanently deleted.'}</Text>
           <Button title="Send a new secret" variant="ghost" onPress={() => router.replace('/secret')} testID="sview.new" />
         </View>
       ) : null}

@@ -46,7 +46,7 @@ test('search filters by name and kind', async () => {
 
 test('Unread and Secrets filters use sealed local message metadata without rendering bodies', async () => {
   chat.myRooms.mockResolvedValue(ROOMS);
-  chat.messages.mockImplementation(async (id: string) => id === ROOMS[0]!.id ? [message({ body: 'private code', mine: false, expiresAt: null })] : []);
+  chat.messages.mockImplementation(async (id?: string) => id === ROOMS[0]!.id ? [message({ body: 'private code', mine: false, expiresAt: null })] : []);
   await renderScreen(<ChatsScreen />);
   await screen.findAllByTestId('chats.room');
   await fireEvent.press(screen.getByTestId('chats.filter.unread'));
@@ -66,6 +66,8 @@ test('empty state uses the web copy and routes to New chat', async () => {
   expect(router.push).toHaveBeenCalledWith('/new');
   await fireEvent.press(screen.getByTestId('chats.settings'));
   expect(router.push).toHaveBeenCalledWith('/settings');
+  await fireEvent.press(screen.getByTestId('chats.sentSecrets'));
+  expect(router.push).toHaveBeenCalledWith('/secrets');
   await fireEvent.press(screen.getByTestId('chats.secret'));
   expect(router.push).toHaveBeenCalledWith('/secret');
 });

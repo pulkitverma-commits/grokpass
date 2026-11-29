@@ -131,6 +131,7 @@ export default function RootLayout() {
               <Stack.Screen name="join" options={{ presentation: 'modal' }} />
               <Stack.Screen name="chat/join" options={{ presentation: 'modal' }} />
               <Stack.Screen name="settings" />
+              <Stack.Screen name="secrets" />
               <Stack.Screen name="secret" options={{ presentation: 'modal' }} />
               <Stack.Screen name="share" options={{ presentation: 'modal' }} />
               <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

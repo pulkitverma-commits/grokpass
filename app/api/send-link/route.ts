@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendEmail, layout, emailConfigured } from '@/lib/email';
+import { escapeHtml } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
       body: `<p style="color:#3a414b;line-height:1.55;margin:0;">${isReq
         ? 'Someone asked you to share a password or secret. Type it on the page: it’s encrypted in your browser and only they can read it.'
         : 'Someone sent you a secure link. It deletes itself after it’s viewed, so open it when you’re ready.'}</p>
-        <p style="font-size:12px;color:#8a93a0;word-break:break-all;margin:16px 0 0;">${link.replace(/[<>"]/g, '')}</p>`,
+        <p style="font-size:12px;color:#6e7784;word-break:break-all;margin:18px 0 0;padding:12px 14px;background:#f4f5f6;border-radius:10px;border:1px solid #e3e6ea;">${escapeHtml(link)}</p>`,
       button: { label: isReq ? 'Share the secret' : 'Open secret', href: link },
     }),
   });

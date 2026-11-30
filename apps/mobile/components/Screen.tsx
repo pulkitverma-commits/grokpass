@@ -1,7 +1,7 @@
 // Page container: dark background, safe area, keyboard avoidance and an optional scroll body.
 import type { PropsWithChildren, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing } from '../theme';
 
 type Props = PropsWithChildren<{
@@ -19,8 +19,9 @@ type Props = PropsWithChildren<{
 
 export function Screen({ children, scroll, footer, header, padded = true, testID, style, contentStyle }: Props) {
   const pad = padded ? styles.padded : undefined;
+  const insets = useSafeAreaInsets();
   return (
-    <SafeAreaView style={[styles.root, style]} edges={['top', 'left', 'right', 'bottom']} testID={testID}>
+    <View style={[styles.root, { paddingTop: insets.top, paddingRight: insets.right, paddingBottom: insets.bottom, paddingLeft: insets.left }, style]} testID={testID}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {header ? <View style={[styles.header, pad]}>{header}</View> : null}
         {scroll ? (
@@ -32,7 +33,7 @@ export function Screen({ children, scroll, footer, header, padded = true, testID
         )}
         {footer ? <View style={[styles.footer, pad]}>{footer}</View> : null}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

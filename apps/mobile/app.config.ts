@@ -91,12 +91,25 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         action: 'VIEW',
         autoVerify: true,
-        data: [
-          { scheme: 'https', host: 'onepeek.io', pathPrefix: '/s/' },
-          { scheme: 'https', host: 'onepeek.io', pathPrefix: '/chat/join' },
-          { scheme: 'https', host: 'www.onepeek.io', pathPrefix: '/s/' },
-          { scheme: 'https', host: 'www.onepeek.io', pathPrefix: '/chat/join' },
-        ],
+        data: [{ scheme: 'https', host: 'onepeek.io', pathPrefix: '/s/' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [{ scheme: 'https', host: 'onepeek.io', pathPrefix: '/chat/join' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [{ scheme: 'https', host: 'www.onepeek.io', pathPrefix: '/s/' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [{ scheme: 'https', host: 'www.onepeek.io', pathPrefix: '/chat/join' }],
         category: ['BROWSABLE', 'DEFAULT'],
       },
       // native-security (N6): receive from the Android share sheet. Read by modules/share-intent; the

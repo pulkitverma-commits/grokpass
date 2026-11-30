@@ -53,26 +53,22 @@ export default function SiteFooter() {
             <a href="/.well-known/security.txt">security.txt</a>
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms of Service</Link>
+            <a href="mailto:secret@onepeek.io?subject=Cookie%20settings">Cookie settings</a>
+            <span className="op-footer-language">English <span aria-hidden="true">⌄</span></span>
             <a href="mailto:secret@onepeek.io">secret@onepeek.io</a>
           </nav>
         </div>
 
-        <div className="op-footer-bottom">
-          <div className="op-footer-socials" aria-label="Social links">
-            <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href="https://www.youtube.com" target="_blank" rel="noreferrer">Youtube</a>
-            <a href="https://x.com" target="_blank" rel="noreferrer">X</a>
-          </div>
-          <div className="op-footer-legal-links">
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/terms">Terms of Service</Link>
-            <a href="mailto:secret@onepeek.io?subject=Cookie%20settings">Cookie settings</a>
-            <span>English <span aria-hidden="true">⌄</span></span>
-          </div>
-        </div>
         <div className="op-footer-meta">
-          <span>© {new Date().getFullYear()} OnePeek</span>
-          <span>encrypted in your browser · AES-256-GCM</span>
+          <div className="op-footer-meta-main">
+            <span>© {new Date().getFullYear()} OnePeek</span>
+            <span className="op-footer-meta-socials" aria-label="Social links">
+              <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="https://www.youtube.com" target="_blank" rel="noreferrer">YouTube</a>
+              <a href="https://x.com" target="_blank" rel="noreferrer">X</a>
+            </span>
+          </div>
+          <span className="op-footer-meta-note">encrypted in your browser · AES-256-GCM</span>
         </div>
       </div>
     </footer>

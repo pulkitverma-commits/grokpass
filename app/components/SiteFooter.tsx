@@ -60,7 +60,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="op-footer-meta">
-          <span className="op-footer-meta-copyright">© {new Date().getFullYear()} OnePeek</span>
+          <span className="op-footer-meta-copyright">© 2026 MacLily Inc. All rights reserved.</span>
           <span className="op-footer-meta-socials" aria-label="Social links">
             <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://www.youtube.com" target="_blank" rel="noreferrer">YouTube</a>

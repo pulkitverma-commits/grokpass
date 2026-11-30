@@ -56,7 +56,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '1.0.0',
   orientation: 'portrait',
   scheme: 'onepeek',
-  userInterfaceStyle: 'dark',
+  userInterfaceStyle: 'light',
   icon: './assets/images/icon.png',
   // Over-the-air updates may never change crypto or key handling (section 3 of the build prompt).
   // Those changes ship as store builds; runtimeVersion is tied to the native build.

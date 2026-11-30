@@ -37,20 +37,39 @@ export default function LoginPage() {
     return () => clearTimeout(t);
   }, [cooldown]);
 
+  // If the user cancels a provider or presses Back from the provider page, the
+  // login page remains mounted. Do not leave its buttons stuck in a loading state.
+  useEffect(() => {
+    const resetOAuthLoading = () => {
+      if (document.visibilityState === 'visible') setOauthLoading(null);
+    };
+    window.addEventListener('focus', resetOAuthLoading);
+    document.addEventListener('visibilitychange', resetOAuthLoading);
+    return () => {
+      window.removeEventListener('focus', resetOAuthLoading);
+      document.removeEventListener('visibilitychange', resetOAuthLoading);
+    };
+  }, []);
+
   async function sendMagicLink() {
     if (!supabase) { setMsg({ kind: 'err', text: 'Login is not configured yet.' }); return; }
     const to = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { setMsg({ kind: 'err', text: 'Enter a valid email address.' }); return; }
     setMsg(null);
     setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email: to,
-      options: { emailRedirectTo: `${window.location.origin}${nextPath()}`, shouldCreateUser: true },
-    });
-    setLoading(false);
-    if (error) { setMsg({ kind: 'err', text: error.message }); return; }
-    setMagicSentTo(to);
-    setCooldown(60);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: to,
+        options: { emailRedirectTo: `${window.location.origin}${nextPath()}`, shouldCreateUser: true },
+      });
+      if (error) { setMsg({ kind: 'err', text: error.message }); return; }
+      setMagicSentTo(to);
+      setCooldown(60);
+    } catch {
+      setMsg({ kind: 'err', text: 'We couldn’t send the sign-in link. Check your connection and try again.' });
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function submit(e: React.FormEvent) {
@@ -59,30 +78,47 @@ export default function LoginPage() {
     if (!supabase) { setMsg({ kind: 'err', text: 'Login is not configured yet.' }); return; }
     setMsg(null);
     setLoading(true);
-    if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({ email, password });
-      setMsg(error ? { kind: 'err', text: error.message } : { kind: 'ok', text: 'Check your inbox to confirm your email, then log in.' });
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg({ kind: 'err', text: error.message });
-      else { router.push(nextPath()); return; }
+    try {
+      const to = email.trim().toLowerCase();
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: to,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}${nextPath()}` },
+        });
+        if (error) setMsg({ kind: 'err', text: error.message });
+        else if (data.session) { router.push(nextPath()); return; }
+        else setMsg({ kind: 'ok', text: 'Check your inbox to confirm your email, then log in.' });
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: to, password });
+        if (error) setMsg({ kind: 'err', text: error.message });
+        else { router.push(nextPath()); return; }
+      }
+    } catch {
+      setMsg({ kind: 'err', text: 'We couldn’t reach OnePeek. Check your connection and try again.' });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   async function oauth(provider: 'google' | 'azure') {
     if (!supabase) { setMsg({ kind: 'err', text: 'Login is not configured yet.' }); return; }
     setMsg(null);
     setOauthLoading(provider);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}${nextPath()}`,
-        scopes: provider === 'azure' ? 'email openid profile User.Read' : undefined,
-      },
-    });
-    if (error) {
-      setMsg({ kind: 'err', text: error.message });
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}${nextPath()}`,
+          scopes: provider === 'azure' ? 'email openid profile User.Read' : undefined,
+        },
+      });
+      if (error) {
+        setMsg({ kind: 'err', text: error.message });
+        setOauthLoading(null);
+      }
+    } catch {
+      setMsg({ kind: 'err', text: `We couldn’t open ${provider === 'google' ? 'Google' : 'Microsoft'} sign-in. Check your connection and try again.` });
       setOauthLoading(null);
     }
   }

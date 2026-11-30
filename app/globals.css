@@ -1071,21 +1071,21 @@ section[id] { scroll-margin-top: 90px; }
 .op-footer-col > span.op-footer-sub { margin-top: 14px; }
 .op-footer-col a { color: var(--op-fg-c9ced6, #C9CED6); transition: color .2s; }
 .op-footer-col a:hover { color: var(--op-fg-fff, #fff); }
-.op-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--op-bg-1e232a, #1E232A); padding-top: 24px; font-size: 13.5px; color: var(--op-fg-8a93a0, #8A93A0); }
-.op-footer-bottom span:last-child { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px; }
 @media (max-width: 1040px) { .op-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .op-footer-brand { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .op-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; } .op-footer-inner { padding: 44px 16px 28px; } }
 
 /* Homepage: Secret Chat promo */
 .chat-promo {
   display: grid; grid-template-columns: minmax(300px, .9fr) minmax(420px, 1.1fr); gap: 48px; align-items: start;
-  min-height: 1040px; padding: 40px; border-radius: 22px; border: 1px solid rgba(255,113,13,.28); background: var(--op-grad-soft);
+  min-height: 1040px; padding: 40px; border-radius: 22px; border: 1px solid #15120f; background: #fff;
 }
+.chat-promo .section-title { color: #15120f; }
+.chat-promo .section-sub { color: #4c4945; }
 .chat-promo-copy { position: sticky; top: 112px; align-self: start; }
 .chat-promo .checks { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.chat-promo .checks li { display: flex; gap: 10px; align-items: flex-start; color: var(--op-fg-c9ced6, #C9CED6); }
+.chat-promo .checks li { display: flex; gap: 10px; align-items: flex-start; color: #4c4945; }
 .chat-app-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
-.chat-app-label { color: var(--op-fg-f4f5f6, #F4F5F6); font-size: 13px; }
+.chat-app-label { color: #15120f; font-size: 13px; }
 .chat-app-note { color: var(--op-fg-8a93a0, #8A93A0); font-size: 12px; }
 .chat-demo-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .chat-promo-feed { display: grid; gap: 18px; min-height: 1040px; }
@@ -1427,10 +1427,14 @@ a.op-ios-badge { width: 34px; height: 34px; }
 /* Footer links follow the attached editorial footer treatment. */
 .footer-primary-link { color: var(--op-fg-f4f5f6, #f4f5f6); font-family: var(--op-title-font); font-size: 14px; font-weight: 700; letter-spacing: .12em; }
 .footer-primary-link:hover { color: var(--gp-accent); }
-.op-footer-bottom { align-items: center; }
-.op-footer-socials, .op-footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
-.op-footer-socials a, .op-footer-legal-links a, .op-footer-legal-links span { color: var(--op-fg-c9ced6, #c9ced6); }
-.op-footer-meta { display: flex; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--op-bg-1e232a, #1e232a); font-size: 13px; color: var(--op-fg-8a93a0, #8a93a0); }
+.op-footer-language { color: var(--op-fg-c9ced6, #c9ced6); }
+.op-footer-meta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 18px; border-top: 1px solid var(--op-bg-1e232a, #1e232a); text-align: center; font-size: 13px; color: var(--op-fg-8a93a0, #8a93a0); }
+.op-footer-meta-main { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 20px; }
+.op-footer-meta-main > span:first-child { color: var(--op-fg-c9ced6, #c9ced6); }
+.op-footer-meta-socials { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.op-footer-meta-socials a { color: var(--op-fg-c9ced6, #c9ced6); }
+.op-footer-meta-socials a:hover { color: var(--op-fg-fff, #fff); }
+.op-footer-meta-note { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12.5px; }
 
 /* Site-wide OnePeek agent. */
 .onepeek-agent { position: fixed; right: 22px; bottom: 22px; z-index: 90; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
@@ -1477,8 +1481,7 @@ a.op-ios-badge { width: 34px; height: 34px; }
   .meaning-grid { grid-template-columns: 1fr; }
   .meaning-card, .meaning-card:nth-child(2n) { border-right: 0; }
   .meaning-card:last-child { border-bottom: 0; }
-  .op-footer-bottom, .op-footer-meta { align-items: flex-start; flex-direction: column; }
-  .op-footer-legal-links { gap: 12px 18px; }
+  .op-footer-meta { align-items: center; }
   .onepeek-agent { right: 14px; bottom: 14px; }
   .onepeek-agent-panel { width: calc(100vw - 28px); }
 }

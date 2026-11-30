@@ -115,7 +115,7 @@ export default function RootLayout() {
         <ChatProvider>
           <PushRefresher />
           <SecurityProvider cover={<LockedScreen />}>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             <AuthGate session={session} />
             <ShareIntentBridge />
             <Stack

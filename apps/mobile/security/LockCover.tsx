@@ -15,6 +15,6 @@ export function LockCover({ children }: { children?: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, elevation: 1000, backgroundColor: '#0A0C0F', alignItems: 'center', justifyContent: 'center' },
-  brand: { color: '#FFFFFF', fontSize: 22, letterSpacing: 1 },
+  cover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, elevation: 1000, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  brand: { color: '#152238', fontSize: 22, letterSpacing: 1 },
 });

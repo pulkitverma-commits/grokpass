@@ -61,7 +61,7 @@ export function Composer({ text, onChangeText, onSend, onAttach, onTimer, ttl, j
           placeholder={joined ? 'Message' : synced ? 'Waiting to be let in…' : 'Loading…'}
           placeholderTextColor={colors.faint}
           selectionColor={colors.accent}
-          keyboardAppearance="dark"
+          keyboardAppearance="light"
           allowFontScaling
           maxFontSizeMultiplier={maxFontSizeMultiplier}
           autoCorrect

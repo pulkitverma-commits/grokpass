@@ -77,7 +77,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: BUNDLE_ID,
     adaptiveIcon: {
-      backgroundColor: '#0A0C0F',
+      backgroundColor: '#FFFFFF',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -128,7 +128,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
-    ['expo-splash-screen', { backgroundColor: '#0A0C0F', image: './assets/images/splash-icon.png', imageWidth: 160 }],
+    ['expo-splash-screen', { backgroundColor: '#FFFFFF', image: './assets/images/splash-icon.png', imageWidth: 160 }],
     // native-security: its backup rules are superseded by ./plugins/withBackupRules.js (excludes every
     // domain, SharedPreferences included), so SecureStore must not install its own.
     ['expo-secure-store', { configureAndroidBackup: false }],

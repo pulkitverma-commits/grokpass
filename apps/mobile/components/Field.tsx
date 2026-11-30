@@ -23,7 +23,7 @@ export function Field({ label, helper, error, mono, style, testID, accessibility
         maxFontSizeMultiplier={maxFontSizeMultiplier}
         placeholderTextColor={colors.faint}
         selectionColor={colors.accent}
-        keyboardAppearance="dark"
+        keyboardAppearance="light"
         accessibilityLabel={accessibilityLabel ?? label}
         accessibilityHint={error ?? helper}
         testID={testID}

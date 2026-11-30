@@ -26,6 +26,24 @@ type Item = { t: 'pending'; p: Pending } | { t: 'room'; r: Room };
 
 const kindIcon = (k: Room['kind']) => (k === 'secret' ? 'lock' : k === 'business' ? 'shield' : 'clock');
 
+function QuickAction({ icon, title, onPress, testID }: { icon: 'link' | 'reply' | 'clock' | 'settings'; title: string; onPress: () => void; testID: string }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={title} testID={testID}>
+      <View style={styles.quickIcon}><Icon name={icon} size={22} color={colors.accentText} /></View>
+      <Text variant="meta" tone="heading" style={styles.quickTitle}>{title}</Text>
+    </Pressable>
+  );
+}
+
+function NavItem({ icon, label, selected, onPress, testID }: { icon: 'lock' | 'key' | 'settings'; label: string; selected?: boolean; onPress: () => void; testID: string }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.navItem, selected && styles.navItemOn, pressed && styles.pressed]} accessibilityRole="tab" accessibilityState={{ selected: !!selected }} accessibilityLabel={label} testID={testID}>
+      <Icon name={icon} size={19} color={selected ? colors.accentText : colors.muted} />
+      <Text variant="meta" style={{ color: selected ? colors.accentText : colors.muted }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 // Honest copy per platform: Android blocks screenshots in chats (FLAG_SECURE); iOS cannot block them,
 // it reports them, and everyone in the chat is told.
 const SHOT_NOTE = Platform.select({ android: 'Screenshots are blocked in chats on this phone.', default: 'Screenshots in chats are flagged to everyone in the chat.' });
@@ -137,6 +155,11 @@ export default function ChatsScreen() {
             <Button title="One-time secret" variant="ghost" icon="key" block={false} style={styles.secretBtn} onPress={() => router.push('/secret')} testID="chats.secret" />
             <Button title="New chat" icon="plus" block={false} style={styles.newBtn} onPress={() => router.push('/new')} testID="chats.new" />
           </View>
+          <View style={styles.nav} accessibilityRole="tablist">
+            <NavItem icon="lock" label="Home" selected onPress={() => {}} testID="chats.nav.home" />
+            <NavItem icon="key" label="Secrets" onPress={() => router.push('/secrets')} testID="chats.nav.secrets" />
+            <NavItem icon="settings" label="Settings" onPress={() => router.push('/settings')} testID="chats.nav.settings" />
+          </View>
         </>
       }
     >
@@ -144,6 +167,12 @@ export default function ChatsScreen() {
       <View style={styles.subRow}>
         <Icon name="lock" size={14} color={colors.secure} />
         <Text variant="sub" tone="muted" style={styles.sub}>End-to-end encrypted. Gone when the timer runs out.</Text>
+      </View>
+      <View style={styles.quickGrid} accessibilityRole="menu" accessibilityLabel="OnePeek shortcuts">
+        <QuickAction icon="link" title="Create Secret Link" onPress={() => router.push('/secret')} testID="chats.quick.secret" />
+        <QuickAction icon="reply" title="Start Secret Chat" onPress={() => router.push('/new')} testID="chats.quick.chat" />
+        <QuickAction icon="clock" title="History" onPress={() => router.push('/secrets')} testID="chats.quick.history" />
+        <QuickAction icon="settings" title="Settings" onPress={() => router.push('/settings')} testID="chats.quick.settings" />
       </View>
       <Field value={query} onChangeText={setQuery} placeholder="Search chats on this phone" accessibilityLabel="Search chats on this phone" autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" testID="chats.search" />
       <Segmented
@@ -221,6 +250,10 @@ const styles = StyleSheet.create({
   iconBtn: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   subRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.xs, marginBottom: spacing.lg },
   sub: { flex: 1 },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
+  quickAction: { width: '48%', minHeight: 86, padding: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, shadowColor: '#152238', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  quickIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  quickTitle: { fontFamily: 'Questrial_400Regular' },
   err: { marginBottom: spacing.md },
   list: { flex: 1, marginHorizontal: -spacing.gutter },
   listBody: { paddingBottom: spacing.lg, gap: spacing.xs },
@@ -231,4 +264,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
   secretBtn: { flex: 1 },
   newBtn: { flex: 1.4 },
+  nav: { flexDirection: 'row', padding: spacing.xs, borderRadius: radii.lg, backgroundColor: colors.fill, marginTop: spacing.xs },
+  navItem: { flex: 1, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: radii.md },
+  navItemOn: { backgroundColor: colors.accent },
+  pressed: { opacity: 0.8 },
 });

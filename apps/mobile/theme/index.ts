@@ -1,7 +1,6 @@
-// Design tokens for the OnePeek app. Values come from the web chat's `app/chat/chat.css` (the
-// `--c-*` custom properties) and the design frames in docs/mobile/design/*.png, so the phone and
-// the browser share one palette. Questrial is the UI face; Geist Mono carries codes, safety numbers,
-// timers and section labels.
+// Design tokens for the OnePeek app. The mobile product is intentionally light-only: pure white
+// canvas, Questrial UI type and quiet pastel surfaces keep secrets readable without a dark-mode
+// treatment. Geist Mono carries codes, safety numbers, timers and section labels.
 // Per-weight entry points: the package index requires every weight, which would ship 18 Geist Mono
 // files (~1.9 MB) in the bundle for the two the app uses.
 import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono/400Regular';
@@ -9,41 +8,36 @@ import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono/500Medium';
 import { Questrial_400Regular } from '@expo-google-fonts/questrial/400Regular';
 
 export const colors = {
-  bg: '#0A0C0F',
-  surface: '#111419',
-  raised: '#161A20',
-  fill: '#1A1F26',
-  segOn: '#262C35',
-  text: '#E6E8EB',
-  heading: '#F4F5F6',
-  muted: '#A3ABB6',
-  faint: '#6B7380',
-  line: '#262C35',
-  ghostBorder: '#343B46',
-  accent: '#C8F135',
-  accentText: '#0A0C0F',
-  accentSoft: 'rgba(200, 241, 53, 0.12)',
-  mineText: '#0A0C0F',
-  theirs: '#1A1F26',
-  secure: '#89DB96',
-  secureSoft: 'rgba(137, 219, 150, 0.12)',
-  danger: '#ff6b6b',
-  /**
-   * Text and icons on a `danger` fill (destructive buttons). qa P3-A1: white on #ff6b6b is 2.78:1;
-   * #0A0C0F on #ff6b6b is 7.06:1 (WCAG AA 4.5:1 for text, AAA 7:1). The red itself is unchanged, so
-   * `danger` as text on `bg` stays at 7.06:1.
-   */
-  onDanger: '#0A0C0F',
-  dangerSoft: 'rgba(255, 107, 107, 0.12)',
-  focus: 'rgba(200, 241, 53, 0.55)',
+  bg: '#FFFFFF',
+  surface: '#FFFFFF',
+  raised: '#FCFBFF',
+  fill: '#F7F8FC',
+  segOn: '#EAF7F0',
+  text: '#263247',
+  heading: '#152238',
+  muted: '#687387',
+  faint: '#9AA5B5',
+  line: '#E8EBF1',
+  ghostBorder: '#CDD5E2',
+  accent: '#F2B6C9',
+  accentText: '#20283A',
+  accentSoft: '#FFF0F5',
+  mineText: '#20283A',
+  theirs: '#F3F6FA',
+  secure: '#2E8B6C',
+  secureSoft: '#EAF7F0',
+  danger: '#AA1F3B',
+  onDanger: '#FFFFFF',
+  dangerSoft: '#FFF0F2',
+  focus: '#9BBEFF',
   white: '#FFFFFF',
-  backdrop: 'rgba(0, 0, 0, 0.6)',
+  backdrop: 'rgba(21, 34, 56, 0.24)',
 } as const;
 
-/** The "mine" bubble and brand gradient (`--c-mine`), as stops for expo-linear-gradient or SVG. */
+/** A barely-there pastel wash for message surfaces; no dark or saturated gradient treatment. */
 export const mineGradient = {
-  colors: ['#45BDEB', '#89DB96', '#D5FD3A'] as const,
-  locations: [0, 0.55, 1] as const,
+  colors: ['#FFF1F6', '#F0FAF5', '#F1F6FF'] as const,
+  locations: [0, 0.52, 1] as const,
   angle: 135,
 };
 

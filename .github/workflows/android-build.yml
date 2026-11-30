@@ -98,7 +98,9 @@ jobs:
       - name: Compile debug APK
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         working-directory: apps/mobile/android
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        # PR builds are device QA artifacts. Build only the production device ABI so native
+        # CMake modules do not spend the runner's disk/time budget on emulator ABIs.
+        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2 --no-daemon --console=plain --stacktrace
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         with:
@@ -111,7 +113,7 @@ jobs:
       - name: Build standalone release-mode test APK
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         working-directory: apps/mobile/android
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2 --no-daemon --console=plain --stacktrace
       - name: Verify standalone test APK
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         shell: bash

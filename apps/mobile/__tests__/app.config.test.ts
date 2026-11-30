@@ -69,3 +69,20 @@ test('Firebase helper reads the real environment when no fixture is passed', () 
     else process.env.GOOGLE_SERVICES_JSON = previous;
   }
 });
+
+test('Android App Links use one explicit verified filter per host and route', () => {
+  const c = evaluate({});
+  const filters = c.android?.intentFilters ?? [];
+  const views = filters.filter((filter) => filter.action === 'VIEW');
+  expect(views).toHaveLength(4);
+  expect(views.every((filter) => filter.autoVerify)).toBe(true);
+  expect(views.map((filter) => {
+    const data = Array.isArray(filter.data) ? filter.data : filter.data ? [filter.data] : [];
+    return data[0];
+  })).toEqual([
+    { scheme: 'https', host: 'onepeek.io', pathPrefix: '/s/' },
+    { scheme: 'https', host: 'onepeek.io', pathPrefix: '/chat/join' },
+    { scheme: 'https', host: 'www.onepeek.io', pathPrefix: '/s/' },
+    { scheme: 'https', host: 'www.onepeek.io', pathPrefix: '/chat/join' },
+  ]);
+});

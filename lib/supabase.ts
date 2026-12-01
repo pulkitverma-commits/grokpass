@@ -7,10 +7,10 @@ export const supabase: SupabaseClient | null = (url && key)
   ? createClient(url, key, {
       auth: {
         // OAuth and email confirmation links return an authorization code. Keep the
-        // verifier in the browser and exchange that code instead of relying on the
-        // legacy implicit hash flow.
+        // verifier in the browser and exchange that code in /auth/callback instead of
+        // relying on implicit URL handling on whichever page the provider returns to.
         flowType: 'pkce',
-        detectSessionInUrl: true,
+        detectSessionInUrl: false,
         persistSession: true,
         autoRefreshToken: true,
       },

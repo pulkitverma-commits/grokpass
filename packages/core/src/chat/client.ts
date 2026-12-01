@@ -202,7 +202,12 @@ export function createChatClient<S extends SupabaseSession = SupabaseSession>(pl
     if (data.session) return data.session;
     if (!guest) return null;
     const { data: anon, error } = await sb().auth.signInAnonymously();
-    if (error || !anon.session) throw new ChatError(error?.message || 'guest_sign_in_failed');
+    if (error) {
+      throw new ChatError(/anonymous.*(disabled|enable)|sign.?ins?\s+are\s+disabled/i.test(error.message)
+        ? 'guest_sign_in_disabled'
+        : 'guest_sign_in_failed');
+    }
+    if (!anon.session) throw new ChatError('guest_sign_in_failed');
     return anon.session;
   }
 

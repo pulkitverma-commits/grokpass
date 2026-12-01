@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter';
 import SiteHeader from '../components/SiteHeader';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { authCallbackUrl, safeNextPath } from '@/lib/auth';
 
 type Mode = 'login' | 'signup';
 type Method = 'password' | 'magic';
@@ -13,9 +14,13 @@ type Method = 'password' | 'magic';
 function nextPath() {
   try {
     const n = new URLSearchParams(window.location.search).get('next') || '';
-    if (/^\/(?!\/)[A-Za-z0-9/_-]*$/.test(n)) return n;
+    return safeNextPath(n);
   } catch { /* ignore */ }
   return '/dashboard';
+}
+
+function callbackUrl() {
+  return authCallbackUrl(window.location.origin, nextPath());
 }
 
 export default function LoginPage() {
@@ -51,6 +56,19 @@ export default function LoginPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get('auth_error');
+    if (!authError) return;
+    if (/cancel|denied/i.test(authError)) {
+      setMsg({ kind: 'err', text: 'Sign-in was cancelled.' });
+    } else if (/redirect|allowlist|not allowed/i.test(authError)) {
+      setMsg({ kind: 'err', text: 'Sign-in could not complete because this site’s auth callback is not configured.' });
+    } else {
+      setMsg({ kind: 'err', text: authError.slice(0, 240) });
+    }
+  }, []);
+
   async function sendMagicLink() {
     if (!supabase) { setMsg({ kind: 'err', text: 'Login is not configured yet.' }); return; }
     const to = email.trim();
@@ -60,7 +78,7 @@ export default function LoginPage() {
     try {
       const { error } = await supabase.auth.signInWithOtp({
         email: to,
-        options: { emailRedirectTo: `${window.location.origin}${nextPath()}`, shouldCreateUser: true },
+        options: { emailRedirectTo: callbackUrl(), shouldCreateUser: true },
       });
       if (error) { setMsg({ kind: 'err', text: error.message }); return; }
       setMagicSentTo(to);
@@ -84,7 +102,7 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signUp({
           email: to,
           password,
-          options: { emailRedirectTo: `${window.location.origin}${nextPath()}` },
+          options: { emailRedirectTo: callbackUrl() },
         });
         if (error) setMsg({ kind: 'err', text: error.message });
         else if (data.session) { router.push(nextPath()); return; }
@@ -109,7 +127,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}${nextPath()}`,
+          redirectTo: callbackUrl(),
           scopes: provider === 'azure' ? 'email openid profile User.Read' : undefined,
         },
       });

@@ -23,7 +23,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       title: u.title,
       description: u.description,
       url: `/use-cases/${u.slug}`,
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: `OnePeek — ${u.title}` }],
+      images: [{ url: '/opengraph-image?v=3', width: 1200, height: 630, alt: `OnePeek — ${u.title}` }],
     },
   };
 }

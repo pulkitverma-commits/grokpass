@@ -613,8 +613,9 @@ footer {
 .dash-menu-who { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; border-bottom: 1px solid var(--op-bg-1e232a, #1E232A); margin-bottom: 6px; }
 .dash-menu-who strong { color: var(--op-fg-f4f5f6, #F4F5F6); font-weight: 400; font-size: 14.5px; }
 .dash-menu-who span { color: var(--op-fg-8a93a0, #8A93A0); font-size: 13px; word-break: break-all; }
-.dash-menu button { width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; color: var(--op-fg-e6e8eb, #E6E8EB); font-family: inherit; font-size: 14px; cursor: pointer; }
-.dash-menu button:hover { background: var(--op-bg-1a1f26, #1A1F26); color: var(--op-fg-ff8a8a, #ff8a8a); }
+.dash-menu a, .dash-menu button { display: block; width: 100%; box-sizing: border-box; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; color: var(--op-fg-e6e8eb, #E6E8EB); font-family: inherit; font-size: 14px; cursor: pointer; text-decoration: none; }
+.dash-menu a:hover, .dash-menu button:hover { background: var(--op-bg-1a1f26, #1A1F26); color: var(--gp-accent); }
+.dash-menu-rule { height: 1px; margin: 6px 6px; background: var(--op-bg-1e232a, #1E232A); }
 .dash { padding-top: 32px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }
 .dash-muted { color: var(--op-fg-8a93a0, #8A93A0); font-size: 14px; margin: 0; }
 .dash-hello h1 { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 400; letter-spacing: -1px; color: var(--op-fg-f4f5f6, #F4F5F6); margin: 10px 0 6px; }
@@ -679,8 +680,9 @@ footer {
 .dash-chat-start strong { font-weight: 400; color: var(--op-fg-f4f5f6, #F4F5F6); font-size: 15px; }
 .dash-chat-start small { color: var(--op-fg-8a93a0, #8A93A0); font-size: 12.5px; }
 .dash-chat-start.primary { background: #15120f; border-color: var(--border); color: #fff; }
-.dash-chat-start.primary strong, .dash-chat-start.primary small { color: #0A0C0F; }
-.dash-chat-start.primary small { opacity: .7; }
+.dash-chat-start.primary strong { color: #FFFFFF; }
+.dash-chat-start.primary small { color: rgba(255,255,255,.72); }
+.dash-chat .dash-panel-head > .dash-ghost { flex: none; white-space: nowrap; }
 .dash-chat-start.primary:hover:not(:disabled) { box-shadow: var(--op-card-shadow); }
 .dash-chat-err { margin: 0; color: var(--op-fg-ff8a8a, #ff8a8a); font-size: 13px; }
 .dash-chat-list { list-style: none; margin: 0; padding: 4px 0 0; border-top: 1px solid var(--op-bg-1b2027, #1B2027); display: flex; flex-direction: column; }

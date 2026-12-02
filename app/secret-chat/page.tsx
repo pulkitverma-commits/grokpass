@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     title: 'OnePeek Secret Chat',
     description: 'End-to-end encrypted chats and files that disappear. Share a link, talk, and leave nothing behind.',
     url: '/secret-chat',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'OnePeek Secret Chat' }],
+    images: [{ url: '/opengraph-image?v=3', width: 1200, height: 630, alt: 'OnePeek Secret Chat' }],
   },
 };
 

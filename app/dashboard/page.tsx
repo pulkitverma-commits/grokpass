@@ -273,6 +273,16 @@ export default function Dashboard() {
                     <strong>{name}</strong>
                     <span>{user.email}</span>
                   </div>
+                  <Link href="/" role="menuitem" onClick={() => setMenuOpen(false)}>Home</Link>
+                  <Link href="/#how" role="menuitem" onClick={() => setMenuOpen(false)}>How it works</Link>
+                  <Link href="/secret-chat" role="menuitem" onClick={() => setMenuOpen(false)}>Secret Chat</Link>
+                  <Link href="/use-cases" role="menuitem" onClick={() => setMenuOpen(false)}>Use cases</Link>
+                  <Link href="/pricing" role="menuitem" onClick={() => setMenuOpen(false)}>Pricing</Link>
+                  <Link href="/encryption" role="menuitem" onClick={() => setMenuOpen(false)}>Encryption</Link>
+                  <Link href="/dashboard" role="menuitem" onClick={() => setMenuOpen(false)}>Dashboard</Link>
+                  <Link href="/chat/new" role="menuitem" onClick={() => setMenuOpen(false)}>Start chat</Link>
+                  <Link href="/#send" role="menuitem" onClick={() => setMenuOpen(false)}>New secret</Link>
+                  <div className="dash-menu-rule" />
                   <button type="button" role="menuitem" onClick={signOut}>Sign out</button>
                 </div>
               )}

@@ -1,20 +1,20 @@
 /* Secret Chat. Scoped under .chat so the rest of OnePeek is untouched. */
 .chat {
-  /* OnePeek palette: same dark surfaces, lime accent and logo gradient as the rest of the site. */
-  --c-bg: #0A0C0F;
-  --c-surface: #111419;
-  --c-raised: #161A20;
-  --c-fill: #1A1F26;
-  --c-seg-on: #262C35;
-  --c-text: #E6E8EB;
-  --c-muted: #A3ABB6;
-  --c-faint: #6B7380;
-  --c-line: #262C35;
+  /* Secret Chat stays on the same white, pastel OnePeek surface as the rest of the app. */
+  --c-bg: #FFFFFF;
+  --c-surface: #FFFFFF;
+  --c-raised: #F6F8FA;
+  --c-fill: #EEF3F7;
+  --c-seg-on: #DCE7EF;
+  --c-text: #26323D;
+  --c-muted: #526574;
+  --c-faint: #718393;
+  --c-line: #D5DFE8;
   --c-accent: #F58AC6;
-  --c-accent-text: #0A0C0F;
+  --c-accent-text: #15120F;
   --c-mine: var(--op-brand-hover);
   --c-mine-text: #fff;
-  --c-theirs: #1A1F26;
+  --c-theirs: #E7EEF4;
   --c-secure: #89DB96;
   --c-secure-soft: rgba(137, 219, 150, 0.12);
   --c-danger: #ff6b6b;
@@ -85,7 +85,7 @@ a.c-row:hover { background: var(--c-fill); }
 .c-btn:hover:not(:disabled) { box-shadow: 0 12px 32px -12px rgba(177,33,115,.6); }
 .c-btn:active { transform: scale(.98); }
 .c-btn:disabled { opacity: .45; cursor: default; }
-.c-btn.ghost { background: transparent; color: var(--c-text); border: 1px solid #343B46; font-weight: 400; }
+.c-btn.ghost { background: transparent; color: var(--c-text); border: 1px solid var(--c-line); font-weight: 400; }
 .c-btn.ghost:hover:not(:disabled) { border-color: var(--c-accent); color: var(--c-accent); box-shadow: none; }
 .c-btn.danger { background: var(--c-danger); color: #fff; }
 .c-btn.block { width: 100%; }
@@ -157,7 +157,7 @@ a.c-row:hover { background: var(--c-fill); }
 .c-ttl { border: 0; background: var(--c-fill); color: var(--c-muted); font: inherit; font-size: 12.5px; padding: 0 10px; height: 40px; border-radius: 20px; cursor: pointer; flex: none; }
 
 /* Sheets ----------------------------------------------------------------- */
-.c-sheet-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; animation: c-fade .18s ease-out; }
+.c-sheet-bg { position: fixed; inset: 0; z-index: 50; background: rgba(38,50,61,.18); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; animation: c-fade .18s ease-out; }
 .c-sheet { width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 22px 22px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); animation: c-up .26s cubic-bezier(.2,.8,.2,1); }
 @media (min-width: 640px) { .c-sheet-bg { align-items: center; } .c-sheet { border-radius: 22px; } }
 .c-grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--c-line); margin: 4px auto 12px; }
@@ -201,7 +201,7 @@ a.c-row:hover { background: var(--c-fill); }
 .c-check { display: flex; align-items: flex-start; gap: 10px; padding: 12px 4px; cursor: pointer; }
 .c-check input { width: 18px; height: 18px; accent-color: #C12B84; margin-top: 2px; flex: none; }
 .c-check span small { display: block; color: var(--c-muted); font-size: 13px; }
-.c-viewer { position: fixed; inset: 0; z-index: 70; background: rgba(5,6,8,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+.c-viewer { position: fixed; inset: 0; z-index: 70; background: rgba(255,255,255,.97); color: var(--c-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
 .c-viewer img { max-width: min(92vw, 900px); max-height: 72dvh; border-radius: 12px; -webkit-user-drag: none; user-select: none; }
 .c-viewer pre { max-width: min(92vw, 720px); max-height: 60dvh; overflow: auto; white-space: pre-wrap; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 12px; padding: 16px; font-size: 14px; }
 .c-viewer-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -242,12 +242,12 @@ html[data-theme="light"] .chat {
  --c-danger: #a62b36; --c-danger-soft: rgba(166,43,54,.10); --c-focus: rgba(30,107,153,.65);
  --c-shadow: 0 2px 9px rgba(30,50,70,.06);
 }
-html[data-theme="light"] .chat .c-viewer { color: #f4f5f6; --c-text: #e6e8eb; --c-muted: #a3abb6; --c-line: #343b46; --c-fill: #1a1f26; --c-accent: #C12B84; --c-accent-text: #0a0c0f; }
+html[data-theme="light"] .chat .c-viewer { color: #26323d; --c-text: #26323d; --c-muted: #526574; --c-line: #d5dfe8; --c-fill: #eef3f7; --c-accent: #c12b84; --c-accent-text: #15120f; }
 html[data-theme="light"] .chat .c-wm span { color: #243440; }
 html[data-theme="light"] .chat .c-viewer .c-wm span { color: #fff; }
 
 .chat .c-card, .chat .c-convo { box-shadow: var(--op-card-shadow); }
-.chat .c-btn:not(.ghost):not(.danger), .chat .c-send { background: #15120f; color: #fff; border: 1px solid #393532; box-shadow: none; }
+.chat .c-btn:not(.ghost):not(.danger), .chat .c-send { background: var(--c-accent); color: #15120f; border: 1px solid #d98eb0; box-shadow: none; }
 .chat .c-btn:not(.ghost):not(.danger):hover:not(:disabled), .chat .c-send:hover:not(:disabled) { background: var(--op-brand-hover); color: #fff; border-color: transparent; box-shadow: none; }
 .chat .c-brand-tag { background: var(--op-brand-hover); color: #fff; }
 .chat .c-btn.ghost:hover:not(:disabled) { box-shadow: none; }

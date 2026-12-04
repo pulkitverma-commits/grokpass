@@ -119,28 +119,28 @@ export default function Spike() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#0A0C0F' }} contentContainerStyle={{ padding: 20, paddingTop: 64, gap: 12 }}>
-      <Text style={{ color: '#E6E8EB', fontSize: 22 }}>Phase 0 crypto spike</Text>
-      <Text style={{ color: '#A3ABB6' }}>Runs on this phone only. Nothing is sent anywhere.</Text>
+    <ScrollView style={{ flex: 1, backgroundColor: '#FFFFFF' }} contentContainerStyle={{ padding: 20, paddingTop: 64, gap: 12 }}>
+      <Text style={{ color: '#15120F', fontSize: 22 }}>Phase 0 crypto spike</Text>
+      <Text style={{ color: '#526574' }}>Runs on this phone only. Nothing is sent anywhere.</Text>
       <Pressable
         accessibilityRole="button"
         disabled={busy}
         onPress={run}
         style={{ backgroundColor: '#C8F135', borderRadius: 12, minHeight: 48, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.6 : 1 }}
       >
-        <Text style={{ color: '#0A0C0F', fontWeight: '600' }}>{busy ? 'Running…' : 'Run spike'}</Text>
+        <Text style={{ color: '#15120F', fontWeight: '600' }}>{busy ? 'Running…' : 'Run spike'}</Text>
       </Pressable>
       {err ? <Text style={{ color: '#ff6b6b' }}>{err}</Text> : null}
       <View style={{ gap: 6 }}>
         {lines.map((l, i) => (
-          <Text key={i} style={{ color: l.ok === false ? '#ff6b6b' : l.ok ? '#89DB96' : '#E6E8EB', fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }) }}>
+          <Text key={i} style={{ color: l.ok === false ? '#A62B36' : l.ok ? '#176B3C' : '#253441', fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }) }}>
             {l.ok === undefined ? '·' : l.ok ? 'OK  ' : 'FAIL'} {l.label}: {l.value}
           </Text>
         ))}
       </View>
       {lines.length ? (
         <Pressable accessibilityRole="button" onPress={() => Clipboard.setStringAsync(text)} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: '#C8F135' }}>Copy results</Text>
+          <Text style={{ color: '#8D1267' }}>Copy results</Text>
         </Pressable>
       ) : null}
     </ScrollView>

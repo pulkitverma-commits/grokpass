@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #f7f7f4;
   --ink: #15120f;
@@ -7,18 +7,6 @@
   --line: #dedbd4;
   --accent: #c12b84;
   --focus: #6b48c8;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --surface: #151a21;
-    --ink: #f4f5f6;
-    --muted: #a3abb6;
-    --line: #2b333d;
-    --accent: #ff8dcc;
-    --focus: #c9a7ff;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -43,6 +31,6 @@ iframe { display: block; width: 100%; height: calc(100vh - 56px); min-height: 42
 h1 { max-width: 300px; margin: 0 0 12px; font-size: clamp(28px, 8vw, 42px); line-height: .98; letter-spacing: -.06em; }
 .fallback p:not(.eyebrow) { max-width: 330px; margin: 0 0 22px; color: var(--muted); }
 .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border-radius: 10px; cursor: pointer; text-decoration: none; }
-.primary-button { border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-weight: 700; }
+.primary-button { border: 1px solid #D98EB0; background: #F58AC6; color: var(--ink); font-weight: 700; }
 .secondary-button { margin-top: 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
 .selection-note { position: fixed; right: 12px; bottom: 12px; left: 12px; margin: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 12px; }

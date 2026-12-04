@@ -3,7 +3,7 @@ import SiteHeader from './SiteHeader';
 
 export default function LegalPage({ title, updated, children, eyebrow = 'LEGAL' }: { title: string; updated: string; children: React.ReactNode; eyebrow?: string }) {
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: '#0A0C0F' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', background: '#FFFFFF' }}>
       <div className="bg-layer" aria-hidden="true">
         <div className="gp-grid" data-parallax="slow" />
         <div className="gp-glow gp-glow-a" data-parallax="soft" />

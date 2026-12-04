@@ -77,7 +77,7 @@ export default function ProcessAnim() {
   const nodeStyle = (on: boolean, burn = false): React.CSSProperties => ({
     ...nodeBase,
     border: `1px solid ${burn ? 'var(--process-burn-border, transparent)' : on ? ACCENT : 'var(--process-border, #262C35)'}`,
-    ...(burn ? { background: `var(--process-burn-surface, linear-gradient(#0D1014, #0D1014) padding-box, ${GRAD} border-box)` } : {}),
+    ...(burn ? { background: `var(--process-burn-surface, linear-gradient(#FFFFFF, #FFFFFF) padding-box, ${GRAD} border-box)` } : {}),
     boxShadow: burn
       ? 'var(--process-burn-shadow, 0 0 0 1px rgba(193,43,132,.18))'
       : on
@@ -99,7 +99,7 @@ export default function ProcessAnim() {
             <span style={{ fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11, letterSpacing: 0.5, color: DIM }}>SENDER</span>
           </div>
           <span style={{ fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11.5, letterSpacing: 0.6, ...paint(sender.tagC) }}>{sender.tag}</span>
-          <div style={{ background: 'var(--process-field, #0A0C0F)', border: '1px solid var(--process-border, #1E232A)', borderRadius: 8, padding: '12px 14px', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 13.5, minHeight: 22, wordBreak: 'break-all' }}><span style={paint(sender.bodyC)}>{sender.body}</span></div>
+          <div style={{ background: 'var(--process-field, #FFFFFF)', border: '1px solid var(--process-border, #D5DFE8)', borderRadius: 8, padding: '12px 14px', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 13.5, minHeight: 22, wordBreak: 'break-all' }}><span style={paint(sender.bodyC)}>{sender.body}</span></div>
           {sender.hasKey && (
             <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 12, color: ACCENT, border: `1px solid color-mix(in srgb, ${ACCENT} 40%, transparent)`, borderRadius: 999, padding: '3px 10px' }}>
               <Icon name="key" size={12} strokeWidth={2.2} />key stays here
@@ -125,7 +125,7 @@ export default function ProcessAnim() {
             <span style={{ fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11, letterSpacing: 0.5, color: DIM }}>STORAGE</span>
           </div>
           <span style={{ fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11.5, letterSpacing: 0.6, ...paint(server.tagC) }}>{server.tag}</span>
-          <div style={{ background: 'var(--process-field, #0A0C0F)', border: '1px solid var(--process-border, #1E232A)', borderRadius: 8, padding: '12px 14px', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 13.5, minHeight: 22, wordBreak: 'break-all' }}><span style={paint(server.bodyC)}>{server.body}</span></div>
+          <div style={{ background: 'var(--process-field, #FFFFFF)', border: '1px solid var(--process-border, #D5DFE8)', borderRadius: 8, padding: '12px 14px', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 13.5, minHeight: 22, wordBreak: 'break-all' }}><span style={paint(server.bodyC)}>{server.body}</span></div>
           <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 12, color: DIM, border: '1px solid var(--process-border, #2A3039)', borderRadius: 999, padding: '3px 10px' }}>
             <Icon name="ban" size={12} strokeWidth={2.2} />never sees the key
           </span>
@@ -149,7 +149,7 @@ export default function ProcessAnim() {
             <span style={{ fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11, letterSpacing: 0.5, color: DIM }}>RECIPIENT</span>
           </div>
           <span style={{ fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 11.5, letterSpacing: 0.6, ...paint(recipient.tagC) }}>{recipient.tag}</span>
-          <div style={{ background: 'var(--process-field, #0A0C0F)', border: '1px solid var(--process-border, #1E232A)', borderRadius: 8, padding: '12px 14px', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 13.5, minHeight: 22, wordBreak: 'break-all' }}><span style={paint(recipient.bodyC)}>{recipient.body}</span></div>
+          <div style={{ background: 'var(--process-field, #FFFFFF)', border: '1px solid var(--process-border, #D5DFE8)', borderRadius: 8, padding: '12px 14px', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 13.5, minHeight: 22, wordBreak: 'break-all' }}><span style={paint(recipient.bodyC)}>{recipient.body}</span></div>
           {recipient.hasKey && (
             <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: 12, color: ACCENT, border: `1px solid color-mix(in srgb, ${ACCENT} 40%, transparent)`, borderRadius: 999, padding: '3px 10px' }}>
               <Icon name="key" size={12} strokeWidth={2.2} />key received

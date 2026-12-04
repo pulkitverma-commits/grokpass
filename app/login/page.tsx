@@ -153,7 +153,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', background: 'var(--op-bg-0a0c0f, #0A0C0F)' }}>
+    <div style={{ position: 'relative', minHeight: '100vh', background: '#FFFFFF' }}>
       <div className="bg-layer" aria-hidden="true">
         <div className="gp-grid" />
         <div className="gp-glow gp-glow-a" />

@@ -616,7 +616,7 @@ export default function Home() {
                 <div style={{marginTop:14}}>
                   <label className="field-label" htmlFor="gp-email">Email the link</label>
                   <div style={{display:'flex', gap:8}}>
-                    <input id="gp-email" type="email" placeholder="recipient@email.com" value={emailTo} onChange={e => setEmailTo(e.target.value)} style={{flex:1, background: 'var(--op-bg-0a0c0f, #0A0C0F)', border: '1px solid var(--op-bg-262c35, #262C35)', borderRadius:8, padding:'10px 12px', color: 'var(--op-fg-e6e8eb, #E6E8EB)', fontSize:14}} />
+                    <input id="gp-email" type="email" placeholder="recipient@email.com" value={emailTo} onChange={e => setEmailTo(e.target.value)} style={{flex:1, background: 'var(--op-bg-0a0c0f, #FFFFFF)', border: '1px solid var(--op-bg-262c35, #D5DFE8)', borderRadius:8, padding:'10px 12px', color: 'var(--op-fg-e6e8eb, #253441)', fontSize:14}} />
                     <button type="button" className={`send-icon ${sending ? 'sending' : ''}`} onClick={sendEmail} disabled={sending || !emailTo.trim()} aria-label={sending ? 'Sending' : 'Send link by email'} title="Send">
                       <svg viewBox="0 0 110 100" width="34" height="31" aria-hidden="true"><polygon points="4,14 108,2 58,98 50,44" fill="currentColor" /></svg>
                     </button>

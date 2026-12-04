@@ -123,7 +123,7 @@
 .ex-lock { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--op-bg-11151b, #11151B); border: 1px solid var(--op-bg-1f242c, #1F242C); color: var(--op-fg-8a93a0, #8A93A0); font-size: 14.5px; }
 .ex-lock > span:nth-child(2) { flex: 1; }
 .ex-lock-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--op-bg-181d25, #181D25); color: var(--op-fg-6e7784, #6E7784); flex: none; }
-.ex-lock-ok { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #15120f; color: #fff; opacity: 0; transform: scale(.4); }
+.ex-lock-ok { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #F58AC6; color: #15120f; opacity: 0; transform: scale(.4); }
 .ex-lock-final { border-style: dashed; }
 .ex-lock-burn { border-style: dashed; }
 .ex-locks.in .ex-lock { animation: exLockRow 7s ease infinite; animation-delay: calc(var(--i) * 0.45s); }
@@ -229,4 +229,14 @@
   .ex-packet.p2, .ex-packet.p3 { display: none; }
   .ex-lock-ok { opacity: 1; transform: none; }
   .ex-dt-row, .ex-dt-foot { opacity: 1; transform: none; animation: none !important; }
+}
+
+/* Encryption stays light-only as well; animated states use pastel contrast instead of dark fills. */
+.ex-page { background: #FFFFFF; }
+.ex-demo, .ex-devtools, .ex-card, .ex-limit, .ex-report, .ex-party { background-color: #FFFFFF; }
+.ex-lock-ok { background: #F58AC6; color: #15120F; }
+@keyframes exChain {
+  0%,4% { color: var(--op-fg-a3abb6, #465969); border-color: var(--op-bg-343b46, #bfcdd8); box-shadow: none; }
+  10%,40% { color: #15120F; background: #F58AC6; border-color: var(--gp-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--gp-accent) 28%, transparent); }
+  55%,100% { color: var(--op-fg-a3abb6, #465969); background: #FFFFFF; border-color: var(--op-bg-343b46, #bfcdd8); box-shadow: none; }
 }

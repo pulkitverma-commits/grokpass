@@ -54,7 +54,7 @@ export default function ChatSettingsPage() {
 
   return (
     <>
-      <h1 className="c-h1">Settings</h1>
+      <h1 className="c-h1">{embedded ? 'Profile' : 'Settings'}</h1>
       <p className="c-sub">{user.is_anonymous ? 'You’re using chat as a guest on this device.' : `Signed in as ${user.email ?? 'your account'}`}</p>
 
       {embedded && !user.is_anonymous && <TopShelfProfileEditor key={user.id} userId={user.id} />}

@@ -139,11 +139,14 @@ export default function ChatShell({ children, embedded = false }: { children: Re
               <img src="/onepeek-logo.svg" alt="OnePeek" width={91} height={24} />
               <span className="c-brand-tag">{embedded ? 'Chat Securely' : 'Chat'}</span>
             </Link>
-            <nav className="c-nav" aria-label="Chat">
+            {(!embedded || account) && <nav className="c-nav" aria-label="Chat">
               {NAV.map(n => (
-                  <Link key={n.href} href={n.href} aria-current={(n.href === '/chat' ? path === '/chat' : path.startsWith(n.href)) ? 'page' : undefined}>{embedded && n.href === '/chat/settings' ? 'Profile' : n.label}</Link>
+                <Link key={n.href} href={n.href} prefetch={embedded ? false : undefined}
+                  aria-current={(n.href === '/chat' ? path === '/chat' || path === '/chat/topshelf' : path.startsWith(n.href)) ? 'page' : undefined}>
+                  {embedded && n.href === '/chat/settings' ? 'Profile' : n.label}
+                </Link>
               ))}
-            </nav>
+            </nav>}
             {!embedded && <ThemeToggle />}
             <button className="c-panic" onClick={panicExit} title="Panic Exit (Shift+Esc twice)">Exit</button>
           </header>

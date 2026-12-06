@@ -250,6 +250,8 @@ a.c-row:hover { background: var(--c-fill); }
 .chat.c-topshelf .c-topshelf-form .c-h1 { font-size: 21px; }
 .chat.c-topshelf .c-topshelf-form .c-seg, .chat.c-topshelf .c-topshelf-form .c-field { margin: 8px 0; }
 .chat.c-topshelf .c-topshelf-form .c-input { padding: 7px 10px; }
+.c-topshelf-providers { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+body:has(.chat.c-topshelf) .onepeek-agent { display: none; }
 .c-profile-fields { min-width: 0; border: 0; padding: 0; margin: 8px 0 0; }
 .c-profile-avatar { display: grid; place-items: center; color: #fff; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; }
 .c-profile-avatar img { object-fit: cover; }

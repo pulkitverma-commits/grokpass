@@ -47,6 +47,8 @@ export function friendlyError(code: string) {
     case 'invite_invalid': return 'This invite has expired, been used or been revoked.';
     case 'rate_limited': return 'Too many attempts. Wait a few minutes and try again.';
     case 'not_signed_in': return 'Sign in first.';
+    case 'account_required': return 'Sign in with a OnePeek account to use this invite.';
+    case 'topshelf_required': return 'Open the original invite in TopShelf to join this chat.';
     case 'session_check_failed': return 'We couldn’t check your sign-in. Refresh the page and try again.';
     case 'guest_sign_in_disabled': return 'Guest chat is disabled on this deployment. Enable anonymous sign-ins in Supabase Auth, or sign in with an account.';
     case 'guest_sign_in_failed': return 'We couldn’t start guest chat. Try again or sign in with an account.';

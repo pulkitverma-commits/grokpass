@@ -67,7 +67,9 @@ function fakeSupabase(user: { id: string; is_anonymous?: boolean }) {
       const call = `public.${fn}(${names.map((n, i) => `${n} => $${i + 1}`).join(', ')})`;
       const retset = (await db.query<{ s: boolean }>(`select proretset s from pg_proc where proname = $1`, [fn])).rows[0]?.s;
       try {
-        await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user.id}', false); set role authenticated;`);
+        await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user.id}', false);`);
+        await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ is_anonymous: !!user.is_anonymous })]);
+        await db.exec('set role authenticated;');
         const rows = (await db.query<any>(retset ? `select * from ${call}` : `select ${call} as v`, params)).rows;
         const conv = (r: any) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Uint8Array ? bytesToHex(v) : v instanceof Date ? v.toISOString() : v]));
         return { data: retset ? rows.map(conv) : conv(rows[0]).v, error: null };
@@ -106,11 +108,34 @@ beforeAll(async () => {
   (globalThis as any).window = { location: { origin: 'https://onepeek.test' } };
   await db.exec(readFileSync(path.join(root, 'supabase/tests/supabase-stubs.sql'), 'utf8'));
   await db.exec(readFileSync(path.join(root, 'supabase/migrations/006_secret_chat.sql'), 'utf8'));
+  await db.exec(readFileSync(path.join(root, 'supabase/migrations/20261206123319_topshelf_chat_accounts.sql'), 'utf8'));
 }, 60_000);
 
 const tokenOf = (link: string) => link.split('#')[1];
 
 describe('Secret Chat end to end (two browsers)', () => {
+  it('joins from a TopShelf invite with two real accounts and exchanges an encrypted message', async () => {
+    const alice = await browser('topshelf-alice', '10000000-0000-4000-8000-0000000000a0');
+    const bob = await browser('topshelf-bob', '20000000-0000-4000-8000-0000000000b0');
+    const guest = await browser('topshelf-guest', '30000000-0000-4000-8000-0000000000c0', true);
+    const room = await on(alice, c => c.createRoom({ kind: 'quick', ttl: 60, mode: 'on_open', lifetime: 3600, nickname: 'alice_01' }));
+    const { link, ownerPinned } = await on(alice, c => c.createInvite(room, { expiresIn: 3600, maxUses: 1, approval: false, requireAccount: true }));
+    expect(ownerPinned).toBe(true);
+    expect(link).toMatch(/^https:\/\/gettopshelf\.co\/chat-invite#[A-Za-z0-9_-]{40,}\.1[A-Za-z0-9_-]{64}$/);
+    await expect(on(guest, c => c.redeemInvite(tokenOf(link), 'guest', undefined, true))).rejects.toMatchObject({ code: 'account_required' });
+    await expect(on(bob, c => c.redeemInvite(tokenOf(link), 'bob_02'))).rejects.toMatchObject({ code: 'topshelf_required' });
+    expect(await on(bob, c => c.redeemInvite(tokenOf(link), 'bob_02', undefined, true))).toBe(room);
+    expect(await on(alice, c => c.admitPending(room))).toBe(1);
+    await on(bob, c => c.sync(room));
+    const text = 'Hello from TopShelf';
+    lastSql = [];
+    await on(bob, c => c.send(room, text, 60));
+    expect(JSON.stringify(lastSql)).not.toContain(text);
+    await on(alice, c => c.sync(room));
+    expect((await on(alice, c => c.messages(room))).map(message => message.body)).toContain(text);
+    expect((await on(alice, c => c.members(room))).some(member => member.nickname === 'bob_02')).toBe(true);
+  });
+
   it('owner creates a room, guest joins by invite + code, both exchange encrypted messages', async () => {
     const alice = await browser('alice', '10000000-0000-4000-8000-000000000001');
     const guest = await browser('guest', '20000000-0000-4000-8000-000000000002', true);

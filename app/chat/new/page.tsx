@@ -6,6 +6,8 @@ import Icon from '../../components/Icon';
 import SignIn from '../SignIn';
 import { ChatError, createRoom, ensureSession, type ExpiryMode, type RoomKind } from '@/lib/chat/client';
 import { TIMERS, friendlyError } from '../format';
+import { useTopShelfChat } from '../TopShelfChat';
+import { getTopShelfProfile } from '@/lib/topshelf-profile';
 
 const KINDS: { kind: RoomKind; title: string; desc: string; icon: 'clock' | 'lock' | 'shield' }[] = [
   { kind: 'quick', title: 'Quick Chat', desc: 'Share a link and talk. Messages vanish a minute after they’re read.', icon: 'clock' },
@@ -17,6 +19,7 @@ const LIFETIMES = [{ s: 3600, label: '1 hour' }, { s: 86400, label: '1 day' }, {
 
 export default function NewChatPage() {
   const router = useRouter();
+  const { embedded, account } = useTopShelfChat();
   const [kind, setKind] = useState<RoomKind>('quick');
   const [ttl, setTtl] = useState(60);
   const [mode, setMode] = useState<ExpiryMode>('on_open');
@@ -42,7 +45,8 @@ export default function NewChatPage() {
     setBusy(true);
     try {
       if (guestOk) await ensureSession(true);
-      const id = await createRoom({ kind, ttl, mode, lifetime, accessCode: kind === 'secret' ? code.trim() : null, name });
+      const nickname = embedded && account ? (await getTopShelfProfile(account.id))?.username : undefined;
+      const id = await createRoom({ kind, ttl, mode, lifetime, accessCode: kind === 'secret' ? code.trim() : null, name, nickname });
       router.replace(`/chat/r/${id}?invite=1`);
     } catch (e) {
       setErr(friendlyError(e instanceof ChatError ? e.code : ''));

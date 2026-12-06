@@ -10,6 +10,7 @@ import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname);
 const stubs = readFileSync(path.join(here, 'supabase-stubs.sql'), 'utf8');
 const migration = readFileSync(path.join(here, '../migrations/006_secret_chat.sql'), 'utf8');
+const topShelfMigration = readFileSync(path.join(here, '../migrations/20261206123319_topshelf_chat_accounts.sql'), 'utf8');
 
 const ALICE = '00000000-0000-4000-8000-00000000000a';
 const BOB = '00000000-0000-4000-8000-00000000000b';
@@ -20,8 +21,10 @@ const CT = (s: string) => new Uint8Array(Buffer.from(s));
 
 let db: PGlite;
 
-async function as<T = any>(user: string | null, sql: string, params: unknown[] = []): Promise<T[]> {
-  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ''}', false); set role ${user ? 'authenticated' : 'anon'};`);
+async function as<T = any>(user: string | null, sql: string, params: unknown[] = [], guest = false): Promise<T[]> {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ''}', false);`);
+  await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ is_anonymous: guest })]);
+  await db.exec(`set role ${user ? 'authenticated' : 'anon'};`);
   try {
     return (await db.query<T>(sql, params)).rows;
   } finally {
@@ -59,12 +62,53 @@ beforeAll(async () => {
   db = await PGlite.create({ extensions: { pgcrypto } });
   await db.exec(stubs);
   await db.exec(migration);
+  await db.exec(topShelfMigration);
   await sys(`insert into auth.users(id) values ($1), ($2), ($3)`, [ALICE, BOB, EVE]);
 }, 60_000);
 
 beforeEach(async () => {
   await sys(`truncate public.chat_rooms, public.chat_devices, public.chat_rate_limits, public.chat_security_events,
-             public.chat_storage_trash, realtime.messages cascade`);
+             public.chat_storage_trash, public.topshelf_chat_profiles, realtime.messages cascade`);
+});
+
+describe('TopShelf accounts', () => {
+  it('requires a OnePeek account and leaves the invite unused on guest refusal', async () => {
+    const aDev = await device(ALICE);
+    const bDev = await device(BOB);
+    const room = (await one(ALICE, `select public.chat_create_room($1, 'quick', 60, 'on_open', 86400, null) as id`, [aDev])).id;
+    const token = crypto.randomUUID() + crypto.randomUUID();
+    const create = `select public.chat_create_topshelf_invite($1, $2, 3600, 1, false)`;
+    await expect(as(ALICE, create, [room, token], true)).rejects.toThrow(/account_required/);
+    await as(ALICE, create, [room, token]);
+
+    const redeem = `select * from public.chat_redeem_topshelf_invite($1, $2, $3::bytea, null)`;
+    expect((await as(BOB, redeem, [token, bDev, KP], true))[0].error).toBe('account_required');
+    const web = `select * from public.chat_redeem_invite($1, $2, $3::bytea, null)`;
+    expect((await one(BOB, web, [token, bDev, KP])).error).toBe('topshelf_required');
+    expect((await sys('select uses from chat_invites where room_id = $1', [room])).rows[0].uses).toBe(0);
+    expect((await one(BOB, redeem, [token, bDev, KP])).joined_room).toBe(room);
+  });
+
+  it('retains guest redemption for existing OnePeek links', async () => {
+    const aDev = await device(ALICE);
+    const bDev = await device(BOB);
+    const room = (await one(ALICE, `select public.chat_create_room($1, 'quick', 60, 'on_open', 86400, null) as id`, [aDev])).id;
+    const token = crypto.randomUUID() + crypto.randomUUID();
+    await as(ALICE, `select public.chat_create_invite($1, $2, 3600, 1, false)`, [room, token]);
+    const redeem = `select * from public.chat_redeem_invite($1, $2, $3::bytea, null)`;
+    expect((await as(BOB, redeem, [token, bDev, KP], true))[0].joined_room).toBe(room);
+  });
+
+  it('only allows a signed-in account to read and write its own profile', async () => {
+    const insert = `insert into topshelf_chat_profiles(user_id, username, avatar) values ($1, 'alice_01', 'ocean')`;
+    await expect(as(BOB, insert, [ALICE])).rejects.toThrow(/row-level security/);
+    await expect(as(ALICE, insert, [ALICE], true)).rejects.toThrow(/row-level security/);
+    await as(ALICE, insert, [ALICE]);
+    await as(ALICE, `update topshelf_chat_profiles set photo = 'data:image/jpeg;base64,YQ==' where user_id = $1`, [ALICE]);
+    expect(await as(BOB, 'select * from topshelf_chat_profiles')).toEqual([]);
+    expect(await as(ALICE, 'select * from topshelf_chat_profiles', [], true)).toEqual([]);
+    expect((await one(ALICE, 'select username, photo from topshelf_chat_profiles')).username).toBe('alice_01');
+  });
 });
 
 describe('migration 006: access control', () => {

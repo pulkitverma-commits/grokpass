@@ -8,6 +8,7 @@ import QrCode from '../../../components/QrCode';
 import { SHOT_EVENT, panicExit } from '../../ChatShell';
 import * as chat from '@/lib/chat/client';
 import type { LocalMessage, RoomSummary } from '@/lib/chat/client';
+import { useTopShelfChat } from '../../TopShelfChat';
 import { INVITE_UNPINNED_NOTE, KEY_HISTORY_NOTE, KEY_SYNC_CODES, KIND_NAME, OWNER_UNRECOGNISED_NOTICE, TIMERS, UNLISTED_NOTE, UNPINNED_NOTICE, countdown, friendlyError, readersLine, shortId, ttlLabel, verifyLine } from '../../format';
 
 type Member = Awaited<ReturnType<typeof chat.members>>[number];
@@ -512,10 +513,12 @@ function TimerSheet({ room, ttl, setTtl, isOwner, close }: { room: RoomSummary; 
 }
 
 function InviteSheet({ room }: { room: RoomSummary }) {
+  const { embedded } = useTopShelfChat();
   const [link, setLink] = useState('');
   const [expires, setExpires] = useState(86400);
   const [uses, setUses] = useState(1);
   const [copied, setCopied] = useState(false);
+  const [showCopyField, setShowCopyField] = useState(false);
   const [pinned, setPinned] = useState(true);
   const [invites, setInvites] = useState<Awaited<ReturnType<typeof chat.listInvites>>>([]);
   const [err, setErr] = useState('');
@@ -525,7 +528,7 @@ function InviteSheet({ room }: { room: RoomSummary }) {
   async function make() {
     setErr('');
     try {
-      const r = await chat.createInvite(room.id, { expiresIn: expires, maxUses: uses, approval: room.kind === 'business' });
+      const r = await chat.createInvite(room.id, { expiresIn: expires, maxUses: uses, approval: room.kind === 'business', requireAccount: embedded });
       setLink(r.link); setPinned(r.ownerPinned); load();
     } catch (e) { setErr(friendlyError(e instanceof chat.ChatError ? e.code : '')); }
   }
@@ -549,10 +552,15 @@ function InviteSheet({ room }: { room: RoomSummary }) {
         <>
           <div className="c-qr"><QrCode value={link} size={180} /></div>
           <div className="c-linkbox"><code>{link.replace(/#.*/, '#••••••')}</code>
-            <button className="c-btn sm" onClick={async () => { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+            <button className="c-btn sm" onClick={async () => {
+              try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+              catch { setShowCopyField(true); }
+            }}>
               <Icon name="copy" size={14} />{copied ? 'Copied' : 'Copy'}</button>
           </div>
+          {showCopyField && <input className="c-input" aria-label="Invite link to copy" readOnly value={link} autoFocus onFocus={e => e.target.select()} />}
           {!pinned && <p className="c-error">{INVITE_UNPINNED_NOTE}</p>}
+          {embedded && <p className="c-hint">Share the link with anyone. They’ll open it in TopShelf and sign in to OnePeek before joining.</p>}
           <p className="c-hint">Only this chat. {room.kind === 'secret' ? 'They’ll also need the access code — share it another way.' : 'Anyone with the link can join until it’s used up or expires.'}</p>
         </>
       )}

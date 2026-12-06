@@ -10,7 +10,7 @@ import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname);
 const stubs = readFileSync(path.join(here, 'supabase-stubs.sql'), 'utf8');
 const migration = readFileSync(path.join(here, '../migrations/006_secret_chat.sql'), 'utf8');
-const topShelfMigration = readFileSync(path.join(here, '../migrations/20261206123319_topshelf_chat_accounts.sql'), 'utf8');
+const topShelfMigration = readFileSync(path.join(here, '../migrations/20261206190113_topshelf_chat_accounts.sql'), 'utf8');
 
 const ALICE = '00000000-0000-4000-8000-00000000000a';
 const BOB = '00000000-0000-4000-8000-00000000000b';

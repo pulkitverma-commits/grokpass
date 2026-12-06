@@ -4,7 +4,7 @@ TopShelf embeds the OnePeek chat pages from `onepeek.io`. The browser client sti
 
 ## Release order
 
-1. Apply `20261206123319_topshelf_chat_accounts.sql` to the OnePeek Supabase project after the existing chat migrations.
+1. Apply `20261206190113_topshelf_chat_accounts.sql` to the OnePeek Supabase project after the existing chat migrations.
 2. Deploy the OnePeek application with `/chat/topshelf` and the TopShelf website with `/chat-invite`.
 3. Test two OnePeek accounts on separate Mac app sessions. Verify a new invite opens TopShelf, the owner can admit the recipient, and both can read a sent message. Test email confirmation and email-link sign-in from the Mac where the request began. The existing OnePeek `/auth/callback` must allow its same-origin PKCE callback parameters.
 4. Release the Mac app with Chat Securely enabled.

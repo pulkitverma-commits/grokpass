@@ -108,7 +108,7 @@ beforeAll(async () => {
   (globalThis as any).window = { location: { origin: 'https://onepeek.test' } };
   await db.exec(readFileSync(path.join(root, 'supabase/tests/supabase-stubs.sql'), 'utf8'));
   await db.exec(readFileSync(path.join(root, 'supabase/migrations/006_secret_chat.sql'), 'utf8'));
-  await db.exec(readFileSync(path.join(root, 'supabase/migrations/20261206123319_topshelf_chat_accounts.sql'), 'utf8'));
+  await db.exec(readFileSync(path.join(root, 'supabase/migrations/20261206190113_topshelf_chat_accounts.sql'), 'utf8'));
 }, 60_000);
 
 const tokenOf = (link: string) => link.split('#')[1];

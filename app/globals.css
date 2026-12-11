@@ -1256,11 +1256,10 @@ html[data-theme="light"], :root {
  --op-fg-d7ff39: #8D1267;
 }
 h1, h2, h3, h4, h5, h6, .section-title, .pg-h2, .c-h1, .lm-title {
- font-family: var(--op-title-font) !important;
- font-size: 32.6667px !important;
- font-weight: 700 !important;
- line-height: 34.3px !important;
- color: var(--op-heading) !important;
+ font-family: var(--op-title-font);
+ font-weight: 700;
+ line-height: 1.04;
+ color: var(--op-heading);
 }
 /* Do not let nested hero highlight lose the logo gradient. */
 .hero h1 .type-text, .pg-hero h1 span, .ex-hero h1 span {
@@ -1490,4 +1489,127 @@ a.op-ios-badge { width: 34px; height: 34px; }
   html { scroll-behavior: auto; }
   .scroll-reveal { opacity: 1; transform: none; transition: none; }
   .type-smoke { display: none; }
+}
+
+/* OnePeek design-system contract: names are intentionally stable so the web
+   and app surfaces can share the same visual language without Tailwind. */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f7fafc;
+  --color-text: #15120f;
+  --color-text-muted: #465969;
+  --color-border: #d5dfe8;
+  --color-accent: #8d1267;
+  --color-action: #f58ac6;
+  --color-success: #176b3c;
+  --color-danger: #a62b36;
+
+  --font-body: "Questrial", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 80px;
+  --space-12: 96px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 8px rgba(21, 18, 15, .045);
+  --shadow-md: 0 12px 32px rgba(21, 18, 15, .08);
+  --shadow-lg: 0 18px 60px rgba(21, 18, 15, .16);
+
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(2rem, 4vw, 3rem);
+  --text-display: clamp(3.5rem, 7vw, 7.7rem);
+  --text-page-title: clamp(2rem, 4vw, 2.9rem);
+  --content-max: 1200px;
+  --focus-ring: 2px solid var(--color-accent);
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+}
+
+h1 { font-size: var(--text-display); }
+h2, .section-title, .pg-h2, .c-h1, .lm-title { font-size: var(--text-2xl); }
+h3 { font-size: var(--text-xl); }
+
+.container { max-width: var(--content-max); }
+
+/* Dashboard cards use the same spacing/radius/shadow contract as the rest of
+   the product while preserving the existing content and two-column rail. */
+.dash-card,
+.dash-panel {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.dash-big {
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.dash-list li,
+.dash-chat-list {
+  border-color: var(--color-border);
+}
+.dash-list li:hover,
+.dash-chat-list a:hover {
+  background: var(--color-surface-elevated);
+}
+.dash-hello h1,
+.dash-gate h1 { font-size: var(--text-page-title) !important; }
+.dash-panel h2 { font-size: var(--text-lg) !important; }
+.dash-panel h3 { font-size: var(--text-md) !important; }
+
+/* Keyboard users get one consistent, visible focus treatment. */
+:where(.gp-btn, .dash-ghost, .dash-avatar, .dash-menu a, .dash-menu button,
+  .nav-icon, .onepeek-agent-launcher, .onepeek-agent-head button,
+  .onepeek-agent-starters button, .onepeek-agent-form button,
+  .hist-filters button, .burn-btn, .hist-del, .dash-clear):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+:where(.gp-btn, .dash-ghost, .dash-avatar, .dash-menu a, .dash-menu button,
+  .nav-icon, .onepeek-agent-launcher, .onepeek-agent-head button,
+  .onepeek-agent-starters button, .onepeek-agent-form button,
+  .hist-filters button, .burn-btn, .hist-del, .dash-clear) {
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .container { padding-inline: var(--space-4); }
+  .dash-card, .dash-panel { padding: var(--space-5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
 }

@@ -8,11 +8,14 @@ import ChatNotifications from '../Notifications';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import * as chat from '@/lib/chat/client';
+import { useTopShelfChat } from '../TopShelfChat';
+import { TopShelfProfileEditor } from './TopShelfProfile';
 
 type Passkey = { id: string; friendly_name?: string; created_at: string; last_used_at?: string };
 type Device = Awaited<ReturnType<typeof chat.listDevices>>[number];
 
 export default function ChatSettingsPage() {
+  const { embedded } = useTopShelfChat();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
   const [devices, setDevices] = useState<Device[]>([]);
@@ -51,8 +54,10 @@ export default function ChatSettingsPage() {
 
   return (
     <>
-      <h1 className="c-h1">Settings</h1>
+      <h1 className="c-h1">{embedded ? 'Profile' : 'Settings'}</h1>
       <p className="c-sub">{user.is_anonymous ? 'You’re using chat as a guest on this device.' : `Signed in as ${user.email ?? 'your account'}`}</p>
+
+      {embedded && !user.is_anonymous && <TopShelfProfileEditor key={user.id} userId={user.id} />}
 
       {!user.is_anonymous && (
         <section className="c-section">

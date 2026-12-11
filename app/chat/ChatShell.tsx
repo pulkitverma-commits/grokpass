@@ -7,6 +7,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Icon from '../components/Icon';
 import SiteFooter from '../components/SiteFooter';
 import { isLocked, lock, unlock } from '@/lib/chat/client';
+import { accountUser, supabase } from '@/lib/supabase';
+import type { User } from '@supabase/supabase-js';
+import { TopShelfChatContext, TopShelfSignIn } from './TopShelfChat';
 
 const NAV = [
   { href: '/chat', label: 'Chats' },
@@ -32,13 +35,21 @@ export function panicExit() {
   window.location.replace('/');
 }
 
-export default function ChatShell({ children }: { children: React.ReactNode }) {
+export default function ChatShell({ children, embedded = false }: { children: React.ReactNode; embedded?: boolean }) {
   const path = usePathname() || '/chat';
   const [locked, setLocked] = useState(false);
   const [veiled, setVeiled] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [err, setErr] = useState('');
+  const [account, setAccount] = useState<User | null | undefined>();
   const inConvo = path.startsWith('/chat/r/');
+
+  useEffect(() => {
+    if (!embedded) return;
+    if (!supabase) { setAccount(null); return; }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setAccount(accountUser(session)));
+    return () => subscription.unsubscribe();
+  }, [embedded]);
 
   useEffect(() => {
     setLocked(isLocked());
@@ -102,7 +113,8 @@ export default function ChatShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className={`chat${veiled ? ' c-veiled' : ''}`}>
+    <TopShelfChatContext.Provider value={{ embedded, account }}>
+    <div className={`chat${veiled ? ' c-veiled' : ''}${embedded ? ' c-topshelf' : ''}`}>
       {locked ? (
         <div className="c-lock" role="dialog" aria-label="Chats locked">
           <div>
@@ -122,24 +134,32 @@ export default function ChatShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className={`c-shell${inConvo ? ' is-convo' : ''}`}>
           <header className="c-top">
-            <Link href="/" className="c-brand" aria-label="OnePeek home">
+            <Link href={embedded ? '/chat' : '/'} className="c-brand" aria-label={embedded ? 'Chat Securely home' : 'OnePeek home'}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/onepeek-logo.svg" alt="OnePeek" width={91} height={24} />
-              <span className="c-brand-tag">Chat</span>
+              <span className="c-brand-tag">{embedded ? 'Chat Securely' : 'Chat'}</span>
             </Link>
-            <nav className="c-nav" aria-label="Chat">
+            {(!embedded || account) && <nav className="c-nav" aria-label="Chat">
               {NAV.map(n => (
-                <Link key={n.href} href={n.href} aria-current={(n.href === '/chat' ? path === '/chat' : path.startsWith(n.href)) ? 'page' : undefined}>{n.label}</Link>
+                <Link key={n.href} href={n.href} prefetch={embedded ? false : undefined}
+                  aria-current={(n.href === '/chat' ? path === '/chat' || path === '/chat/topshelf' : path.startsWith(n.href)) ? 'page' : undefined}>
+                  {embedded && n.href === '/chat/settings' ? 'Profile' : n.label}
+                </Link>
               ))}
-            </nav>
-            <ThemeToggle />
+            </nav>}
+            {!embedded && <ThemeToggle />}
             <button className="c-panic" onClick={panicExit} title="Panic Exit (Shift+Esc twice)">Exit</button>
           </header>
-          <main className={inConvo ? 'c-main c-window' : 'c-main'}>{children}</main>
+          <main className={inConvo && (!embedded || account) ? 'c-main c-window' : 'c-main'}>
+            {embedded && path !== '/chat/join' && !account
+              ? account === undefined ? <p className="c-empty">Checking your OnePeek account…</p> : <TopShelfSignIn />
+              : children}
+          </main>
         </div>
-        {!inConvo && <SiteFooter />}
+        {!inConvo && !embedded && <SiteFooter />}
         </>
       )}
     </div>
+    </TopShelfChatContext.Provider>
   );
 }

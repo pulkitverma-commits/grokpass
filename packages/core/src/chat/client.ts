@@ -361,16 +361,17 @@ export function createChatClient<S extends SupabaseSession = SupabaseSession>(pl
    * hash of its signing key, which the joiner holds the Welcome and every commit to. Only the token
    * is sent to the server.
    */
-  async function createInvite(roomId: string, opts: { expiresIn: number; maxUses: number; approval: boolean }) {
+  async function createInvite(roomId: string, opts: { expiresIn: number; maxUses: number; approval: boolean; requireAccount?: boolean }) {
     // F2-10: the ROOM's owner pin, never this device's own (in a quick room any member may invite):
     // the owner's own, or the one a member joined with. Without one the link is unpinned and says so
     // (`ownerPinned: false`): a member who joined with an older link can't vouch for the owner.
     const pin = await storedOwnerPin(roomId);
     const token = randomToken(32);
-    const id = await rpc<string>('chat_create_invite', {
+    const id = await rpc<string>(opts.requireAccount ? 'chat_create_topshelf_invite' : 'chat_create_invite', {
       p_room: roomId, p_token: token, p_expires_s: opts.expiresIn, p_max_uses: opts.maxUses, p_requires_approval: opts.approval,
     });
-    return { id, link: `${env.origin()}/chat/join#${token}${pin ? `.${encodePin(pin)}` : ''}`, ownerPinned: !!pin };
+    const landing = opts.requireAccount ? 'https://gettopshelf.co/chat-invite' : `${env.origin()}/chat/join`;
+    return { id, link: `${landing}#${token}${pin ? `.${encodePin(pin)}` : ''}`, ownerPinned: !!pin };
   }
 
   async function listInvites(roomId: string) {
@@ -388,20 +389,25 @@ export function createChatClient<S extends SupabaseSession = SupabaseSession>(pl
     return parts;
   }
 
-  async function peekInvite(invite: string) {
+  async function inviteSession(requireAccount: boolean) {
+    const session = await ensureSession(!requireAccount);
+    if (requireAccount && (!session || session.user.is_anonymous)) throw new ChatError('account_required');
+  }
+
+  async function peekInvite(invite: string, requireAccount = false) {
     const { token } = inviteParts(invite);
-    await ensureSession(true);
+    await inviteSession(requireAccount);
     const rows = await rpc<{ needs_code: boolean; kind: RoomKind }[]>('chat_peek_invite', { p_token: token });
     return rows[0] ?? null;
   }
 
   /** Joins with an invite. Signs in as a guest when needed. Returns the room id (membership is pending until admitted). */
-  async function redeemInvite(invite: string, nickname: string, accessCode?: string) {
+  async function redeemInvite(invite: string, nickname: string, accessCode?: string, requireAccount = false) {
     const { token, pin } = inviteParts(invite);
-    await ensureSession(true);
+    await inviteSession(requireAccount);
     const dev = await ensureDevice();
     const kp = await mls.newKeyPackage(dev.id, dev.signing);
-    const rows = await rpc<{ joined_room: string | null; error: string | null }[]>('chat_redeem_invite', {
+    const rows = await rpc<{ joined_room: string | null; error: string | null }[]>(requireAccount ? 'chat_redeem_topshelf_invite' : 'chat_redeem_invite', {
       p_token: token, p_device: dev.id, p_key_package: toBytea(kp.publicBytes), p_access_code: accessCode || null,
     });
     const r = rows[0];

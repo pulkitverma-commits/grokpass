@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import './chat.css';
 import ChatShell from './ChatShell';
+import { isTopShelfAgent } from '@/lib/topshelf-chat';
 
 export const metadata: Metadata = {
   title: 'OnePeek Chat',
@@ -12,6 +13,6 @@ export const metadata: Metadata = {
 
 export default function ChatLayout({ children }: { children: React.ReactNode }) {
   // Reading request headers renders /chat per request, so each response gets a fresh CSP nonce.
-  headers();
-  return <ChatShell>{children}</ChatShell>;
+  const embedded = isTopShelfAgent(headers().get('user-agent') ?? '');
+  return <ChatShell embedded={embedded}>{children}</ChatShell>;
 }

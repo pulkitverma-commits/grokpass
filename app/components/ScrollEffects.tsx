@@ -10,13 +10,21 @@ export default function ScrollEffects() {
     const revealTargets = Array.from(document.querySelectorAll<HTMLElement>(revealSelector));
     revealTargets.forEach(target => target.classList.add('scroll-reveal'));
 
+    const revealVisible = () => {
+      const viewportHeight = window.innerHeight;
+      revealTargets.forEach(target => {
+        const rect = target.getBoundingClientRect();
+        if (rect.top < viewportHeight * .96 && rect.bottom > 0) target.classList.add('is-visible');
+      });
+    };
+
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
         observer?.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px 4% 0px' });
 
     if (observer) revealTargets.forEach(target => observer.observe(target));
     else revealTargets.forEach(target => target.classList.add('is-visible'));
@@ -25,11 +33,13 @@ export default function ScrollEffects() {
     const updateScroll = () => {
       frame = 0;
       root.style.setProperty('--op-scroll-y', `${window.scrollY}px`);
+      revealVisible();
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(updateScroll);
     };
     updateScroll();
+    revealVisible();
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {

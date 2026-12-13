@@ -26,11 +26,12 @@ type Item = { t: 'pending'; p: Pending } | { t: 'room'; r: Room };
 
 const kindIcon = (k: Room['kind']) => (k === 'secret' ? 'lock' : k === 'business' ? 'shield' : 'clock');
 
-function QuickAction({ icon, title, onPress, testID }: { icon: 'link' | 'reply' | 'clock' | 'settings'; title: string; onPress: () => void; testID: string }) {
+function QuickAction({ icon, title, description, onPress, testID }: { icon: 'link' | 'reply' | 'clock' | 'settings'; title: string; description: string; onPress: () => void; testID: string }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={title} testID={testID}>
       <View style={styles.quickIcon}><Icon name={icon} size={22} color={colors.accentText} /></View>
-      <Text variant="meta" tone="heading" style={styles.quickTitle}>{title}</Text>
+      <Text variant="title" tone="heading" style={styles.quickTitle}>{title}</Text>
+      <Text variant="meta" tone="muted" style={styles.quickDescription}>{description}</Text>
     </Pressable>
   );
 }
@@ -163,16 +164,33 @@ export default function ChatsScreen() {
         </>
       }
     >
-      <Text variant="display" tone="heading" accessibilityRole="header">Chats</Text>
+      <View style={styles.introCard}>
+        <View style={styles.introCopy}>
+          <Text variant="label" tone="accent">PRIVATE BY DESIGN</Text>
+          <Text variant="h1" tone="heading" accessibilityRole="header">Your quiet space for private conversations.</Text>
+          <Text variant="sub" tone="muted">Create a secret, start a chat, and let every message disappear on your terms.</Text>
+        </View>
+        <View style={styles.introArt}>
+          <View style={styles.introOrb} />
+          <Icon name="shield" size={34} color={colors.accent} />
+        </View>
+      </View>
+      <View style={styles.sectionHeading}>
+        <View>
+          <Text variant="label" tone="muted">YOUR SPACE</Text>
+          <Text variant="display" tone="heading">Chats</Text>
+        </View>
+        <View style={styles.stepPill}><Text variant="meta" tone="accent">1 / 3</Text></View>
+      </View>
       <View style={styles.subRow}>
         <Icon name="lock" size={14} color={colors.secure} />
         <Text variant="sub" tone="muted" style={styles.sub}>End-to-end encrypted. Gone when the timer runs out.</Text>
       </View>
       <View style={styles.quickGrid} accessibilityRole="menu" accessibilityLabel="OnePeek shortcuts">
-        <QuickAction icon="link" title="Create Secret Link" onPress={() => router.push('/secret')} testID="chats.quick.secret" />
-        <QuickAction icon="reply" title="Start Secret Chat" onPress={() => router.push('/new')} testID="chats.quick.chat" />
-        <QuickAction icon="clock" title="History" onPress={() => router.push('/secrets')} testID="chats.quick.history" />
-        <QuickAction icon="settings" title="Settings" onPress={() => router.push('/settings')} testID="chats.quick.settings" />
+        <QuickAction icon="link" title="Create Secret Link" description="Share once, then burn." onPress={() => router.push('/secret')} testID="chats.quick.secret" />
+        <QuickAction icon="reply" title="Start Secret Chat" description="Talk without a trail." onPress={() => router.push('/new')} testID="chats.quick.chat" />
+        <QuickAction icon="clock" title="History" description="See what happened." onPress={() => router.push('/secrets')} testID="chats.quick.history" />
+        <QuickAction icon="settings" title="Settings" description="Make privacy yours." onPress={() => router.push('/settings')} testID="chats.quick.settings" />
       </View>
       <Field value={query} onChangeText={setQuery} placeholder="Search chats on this phone" accessibilityLabel="Search chats on this phone" autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" testID="chats.search" />
       <Segmented
@@ -248,12 +266,19 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touchTarget },
   topActions: { flexDirection: 'row', gap: spacing.sm },
   iconBtn: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  introCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md, marginBottom: spacing.xl, padding: spacing.lg, borderRadius: 24, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  introCopy: { flex: 1, gap: spacing.sm },
+  introArt: { width: 72, height: 104, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  introOrb: { position: 'absolute', width: 74, height: 74, borderRadius: 37, backgroundColor: '#DCD3FF', top: -22, right: -24 },
+  sectionHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  stepPill: { minWidth: 48, minHeight: 32, paddingHorizontal: spacing.sm, borderRadius: radii.pill, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   subRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.xs, marginBottom: spacing.lg },
   sub: { flex: 1 },
   quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
-  quickAction: { width: '48%', minHeight: 86, padding: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, shadowColor: '#152238', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  quickAction: { width: '48%', minHeight: 112, padding: spacing.md, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, shadowColor: '#22184A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
   quickIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   quickTitle: { fontFamily: 'Questrial_400Regular' },
+  quickDescription: { marginTop: 2 },
   err: { marginBottom: spacing.md },
   list: { flex: 1, marginHorizontal: -spacing.gutter },
   listBody: { paddingBottom: spacing.lg, gap: spacing.xs },

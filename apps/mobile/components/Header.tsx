@@ -22,7 +22,7 @@ export function Header({ title, close, onBack, testID, right }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: touchTarget },
-  btn: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
-  title: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: touchTarget },
+  btn: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center', marginLeft: -10, borderRadius: touchTarget / 2 },
+  title: { flex: 1, letterSpacing: -0.5 },
 });

@@ -75,11 +75,18 @@ export default function NewChatScreen() {
   return (
     <Screen
       scroll
-      header={<Header title="New chat" />}
+      header={<Header title="Start a chat" />}
       testID="new.screen"
       footer={<Button title={busy ? 'Creating keys…' : 'Create chat and invite'} busy={busy} onPress={create} testID="new.create" />}
     >
-      <Text variant="sub" tone="muted" style={styles.sub}>Everything is end-to-end encrypted. Pick how private it should feel.</Text>
+      <View style={styles.introCard}>
+        <View style={styles.introIcon}><Text variant="h2" tone="accent">01</Text></View>
+        <View style={styles.introCopy}>
+          <Text variant="label" tone="accent">SECRET CHAT</Text>
+          <Text variant="h2" tone="heading">Choose your conversation.</Text>
+          <Text variant="meta" tone="muted">Everything is end-to-end encrypted. Pick how private it should feel.</Text>
+        </View>
+      </View>
 
       <View style={styles.kinds} accessibilityRole="radiogroup" accessibilityLabel="Chat type">
         {KINDS.map((k) => {
@@ -122,10 +129,13 @@ export default function NewChatScreen() {
 }
 
 const styles = StyleSheet.create({
+  introCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl, padding: spacing.lg, borderRadius: 24, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.line },
+  introIcon: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
+  introCopy: { flex: 1, gap: 4 },
   sub: { marginBottom: spacing.lg },
   kinds: { gap: spacing.sm },
   kind: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface },
-  kindOn: { borderColor: colors.accent },
+  kindOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   kindText: { flex: 1, gap: 2 },
   pressed: { opacity: 0.85 },
   gap: { height: spacing.sm },

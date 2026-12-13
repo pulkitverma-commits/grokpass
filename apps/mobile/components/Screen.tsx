@@ -1,4 +1,4 @@
-// Page container: dark background, safe area, keyboard avoidance and an optional scroll body.
+// Page container: white canvas, safe area, keyboard avoidance and an optional scroll body.
 import type { PropsWithChildren, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
   padded: { paddingHorizontal: spacing.gutter },
   header: { paddingTop: spacing.sm, paddingBottom: spacing.sm },
   scrollBody: { paddingBottom: spacing.xxl },
-  footer: { paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm },
+  footer: { paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm, backgroundColor: colors.bg },
 });

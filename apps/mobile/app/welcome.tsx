@@ -41,9 +41,25 @@ export default function WelcomeScreen() {
       }
     >
       <View style={styles.hero}>
-        <Image source={icon} style={styles.mark} accessibilityIgnoresInvertColors accessible accessibilityRole="image" accessibilityLabel="OnePeek" />
+        <Text variant="label" tone="accent" style={styles.eyebrow}>ONEPEEK · PRIVATE BY DESIGN</Text>
+        <View style={styles.artboard}>
+          <View style={[styles.dot, styles.dotOne]} />
+          <View style={[styles.dot, styles.dotTwo]} />
+          <View style={[styles.dot, styles.dotThree]} />
+          <View style={styles.illustrationRow}>
+            <View style={styles.illustrationIcon}><Icon name="lock" size={28} color={colors.accent} /></View>
+            <View style={[styles.illustrationIcon, styles.illustrationIconRaised]}><Icon name="flame" size={30} color={colors.accent} /></View>
+            <View style={styles.illustrationIcon}><Icon name="reply" size={28} color={colors.accent} /></View>
+          </View>
+          <Image source={icon} style={styles.mark} accessibilityIgnoresInvertColors accessible accessibilityRole="image" accessibilityLabel="OnePeek" />
+        </View>
         <Text variant="display" tone="heading" center accessibilityRole="header">Private chats{'\n'}that disappear.</Text>
         <Text variant="sub" tone="muted" center>Talk, share files and send one-time secrets.{'\n'}Encrypted on your phone, gone on a timer.</Text>
+        <View style={styles.progress} accessibilityLabel="OnePeek introduction">
+          <View style={[styles.progressDot, styles.progressDotOn]} />
+          <View style={styles.progressDot} />
+          <View style={styles.progressDot} />
+        </View>
       </View>
       <View style={styles.points}>
         {POINTS.map((p) => (
@@ -58,8 +74,20 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
-  mark: { width: 104, height: 104, borderRadius: 28, marginBottom: spacing.sm },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingTop: spacing.lg },
+  eyebrow: { color: colors.accent, marginBottom: spacing.xs },
+  artboard: { width: '100%', minHeight: 190, borderRadius: 28, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative', borderWidth: 1, borderColor: colors.line },
+  mark: { width: 80, height: 80, borderRadius: 23, marginBottom: spacing.sm },
+  illustrationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: -spacing.sm },
+  illustrationIcon: { width: 56, height: 56, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
+  illustrationIconRaised: { transform: [{ translateY: -14 }] },
+  dot: { position: 'absolute', width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent },
+  dotOne: { top: 24, left: 42 },
+  dotTwo: { top: 46, right: 48 },
+  dotThree: { bottom: 28, left: 68 },
+  progress: { flexDirection: 'row', gap: 6, marginTop: -spacing.xs },
+  progressDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.ghostBorder },
+  progressDotOn: { width: 22, backgroundColor: colors.accent },
   points: { gap: spacing.lg, paddingBottom: spacing.xl },
   point: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   pointIcon: { width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },

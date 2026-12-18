@@ -43,6 +43,7 @@ export default function ChatShell({ children, embedded = false }: { children: Re
   const [err, setErr] = useState('');
   const [account, setAccount] = useState<User | null | undefined>();
   const inConvo = path.startsWith('/chat/r/');
+  const inCommunity = path === '/chat/community';
 
   useEffect(() => {
     if (!embedded) return;
@@ -133,7 +134,7 @@ export default function ChatShell({ children, embedded = false }: { children: Re
           <div className="gp-glow gp-glow-b" />
         </div>
         <div className={`c-shell${inConvo ? ' is-convo' : ''}`}>
-          <header className="c-top">
+          {(!embedded || !inCommunity) && <header className="c-top">
             <Link href={embedded ? '/chat' : '/'} className="c-brand" aria-label={embedded ? 'Chat Securely home' : 'OnePeek home'}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/onepeek-logo.svg" alt="OnePeek" width={91} height={24} />
@@ -149,9 +150,9 @@ export default function ChatShell({ children, embedded = false }: { children: Re
             </nav>}
             {!embedded && <ThemeToggle />}
             <button className="c-panic" onClick={panicExit} title="Panic Exit (Shift+Esc twice)">Exit</button>
-          </header>
+          </header>}
           <main className={inConvo && (!embedded || account) ? 'c-main c-window' : 'c-main'}>
-            {embedded && path !== '/chat/join' && !account
+            {embedded && !inCommunity && path !== '/chat/join' && !account
               ? account === undefined ? <p className="c-empty">Checking your OnePeek account…</p> : <TopShelfSignIn />
               : children}
           </main>

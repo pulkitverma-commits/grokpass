@@ -7,7 +7,7 @@ import { expect, it, vi } from 'vitest';
 const testKeys = process.env.TOPSHELF_QA_KEYS;
 const qa = testKeys ? it : it.skip;
 
-qa('signs into two separate isolated OnePeek accounts and exchanges a real MLS message', async () => {
+qa('signs into two isolated OnePeek accounts and exchanges an encrypted message and file', async () => {
   const keys = JSON.parse(readFileSync(testKeys!, 'utf8')) as { anonymous: string; admin: string };
   const run = randomBytes(3).toString('hex');
   const authenticatedUser = async (label: string, findByEmail = false) => {
@@ -67,4 +67,16 @@ qa('signs into two separate isolated OnePeek accounts and exchanges a real MLS m
   await use(bob, app => app.sync(room));
   const messages = await use(bob, app => app.messages(room));
   expect(messages).toEqual(expect.arrayContaining([expect.objectContaining({ body: 'TopShelf private QA message' })]));
+
+  const fixture = 'Private QA file contents';
+  const sentFile = await use(alice, app => app.sendFile(room, new File([fixture], 'brief.txt', { type: 'text/plain' }), 60, false));
+  await use(bob, app => app.sync(room));
+  const received = (await use(bob, app => app.messages(room))).find(message => message.id === sentFile.id);
+  expect(received?.file?.name).toBe('brief.txt');
+  expect(await (await use(bob, app => app.openFile(room, received!))).text()).toBe(fixture);
+  const ciphertext = await bob.sb.storage.from('chat-attachments').download(received!.file!.objectPath);
+  expect(ciphertext.error).toBeNull();
+  expect(await ciphertext.data!.text()).not.toContain(fixture);
+  const uninvited = await outsider.sb.storage.from('chat-attachments').download(received!.file!.objectPath);
+  expect(uninvited.error).toBeTruthy();
 }, 30_000);

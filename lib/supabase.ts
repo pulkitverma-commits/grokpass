@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient, type Session } from '@supabase/supabase-js';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const url = process.env.NEXT_PUBLIC_TOPSHELF_COMMUNITY_QA === '1' && typeof window !== 'undefined'
+  ? window.location.origin : process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 export const supabase: SupabaseClient | null = (url && key)

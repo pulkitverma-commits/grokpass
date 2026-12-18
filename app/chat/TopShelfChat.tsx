@@ -13,7 +13,8 @@ export const useTopShelfChat = () => useContext(TopShelfChatContext);
 
 const PROVIDERS = [['google', 'Google'], ['azure', 'Microsoft']] as const;
 
-export function TopShelfSignIn() {
+export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string }) {
+  const privateTest = process.env.NEXT_PUBLIC_TOPSHELF_COMMUNITY_QA === '1';
   const [mode, setMode] = useState<'login' | 'signup' | 'email'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +42,7 @@ export function TopShelfSignIn() {
     setProviderLink(null);
     try {
       const address = email.trim().toLowerCase();
-      const emailRedirectTo = authCallbackUrl(window.location.origin, TOPSHELF_CHAT_PATH);
+      const emailRedirectTo = authCallbackUrl(window.location.origin, next);
       const result = mode === 'login'
         ? await supabase.auth.signInWithPassword({ email: address, password })
         : mode === 'signup'
@@ -69,7 +70,7 @@ export function TopShelfSignIn() {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: authCallbackUrl(window.location.origin, TOPSHELF_CHAT_PATH),
+          redirectTo: authCallbackUrl(window.location.origin, next),
           skipBrowserRedirect: true,
           scopes: provider === 'azure' ? 'email openid profile' : undefined,
         },
@@ -108,24 +109,24 @@ export function TopShelfSignIn() {
 
   return (
     <form className="c-card c-topshelf-form" onSubmit={submit}>
-      <h1 className="c-h1">Sign in to Chat Securely</h1>
+      <h1 className="c-h1">{privateTest ? 'Sign in to Community testing' : 'Sign in to OnePeek'}</h1>
       <p className="c-sub">Your OnePeek account is your chat ID.</p>
-      <div className="c-topshelf-providers" role="group" aria-label="Sign-in options">
+      {!privateTest && <div className="c-topshelf-providers" role="group" aria-label="Sign-in options">
         {PROVIDERS.map(([provider, name]) => (
           <button key={provider} type="button" className="c-btn ghost sm" disabled={busy || !supabase}
             onClick={() => providerSignIn(provider, name)}>Continue with {name}</button>
         ))}
         {supportsPasskeys && <button type="button" className="c-btn ghost sm" disabled={busy || !supabase}
           onClick={passkeySignIn}>Use a passkey</button>}
-      </div>
+      </div>}
       {providerLink && <p className="c-hint" role="status">
         <a className="c-link" href={providerLink.url} rel="noreferrer">Open {providerLink.name} sign-in</a> in your browser. TopShelf will finish here.
       </p>}
-      <div className="c-seg" role="group" aria-label="OnePeek account">
+      {!privateTest && <div className="c-seg" role="group" aria-label="OnePeek account">
         {([['login', 'Sign in'], ['signup', 'Create account'], ['email', 'Email link']] as const).map(([key, label]) => (
           <button key={key} type="button" aria-pressed={mode === key} onClick={() => { setMode(key); setMessage(''); setProviderLink(null); }} disabled={busy}>{label}</button>
         ))}
-      </div>
+      </div>}
       <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
       {mode !== 'email' && <label className="c-field"><span>Password</span><input className="c-input" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={mode === 'signup' ? 8 : undefined} required /></label>}
       <button className="c-btn block" disabled={busy || !supabase}>{busy ? 'Working…' : mode === 'signup' ? 'Create account' : mode === 'email' ? 'Send sign-in link' : 'Sign in'}</button>

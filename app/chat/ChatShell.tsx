@@ -10,6 +10,7 @@ import { isLocked, lock, unlock } from '@/lib/chat/client';
 import { accountUser, supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 import { TopShelfChatContext, TopShelfSignIn } from './TopShelfChat';
+import { TOPSHELF_COMMUNITY_SETTINGS_PATH } from '@/lib/topshelf-chat';
 
 const NAV = [
   { href: '/chat', label: 'Chats' },
@@ -43,7 +44,7 @@ export default function ChatShell({ children, embedded = false }: { children: Re
   const [err, setErr] = useState('');
   const [account, setAccount] = useState<User | null | undefined>();
   const inConvo = path.startsWith('/chat/r/');
-  const inCommunity = path === '/chat/community';
+  const inCommunity = path === '/chat/community' || path === TOPSHELF_COMMUNITY_SETTINGS_PATH;
 
   useEffect(() => {
     if (!embedded) return;

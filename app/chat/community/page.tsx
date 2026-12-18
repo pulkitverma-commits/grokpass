@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { acceptCommunityRoom, createCommunityRoom, keystore } from '@/lib/chat/client';
 import { accountUser, supabase } from '@/lib/supabase';
 import { profilePhoto } from '@/lib/topshelf-profile';
+import { TOPSHELF_COMMUNITY_RETURN_PATH, TOPSHELF_COMMUNITY_SETTINGS_PATH } from '@/lib/topshelf-chat';
 import { communityPeople, communityProfile, communityRooms, declineCommunityRoom, saveCommunityProfile,
   type CommunityPerson, type CommunityProfile, type CommunityRoom } from '@/lib/topshelf-community';
 import ConversationPane from '../ConversationPane';
@@ -16,7 +17,7 @@ const newProfile: CommunityProfile = { username: '', display_name: '', photo: nu
 
 export default function CommunityPage() {
   const search = useSearchParams();
-  const settings = search.get('settings') === '1';
+  const settings = usePathname() === TOPSHELF_COMMUNITY_SETTINGS_PATH || search.get('settings') === '1';
   const { embedded } = useTopShelfChat();
   const [account, setAccount] = useState<string | null>();
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function CommunityPage() {
 
   if (account === undefined) return <p className="c-empty">Connecting to OnePeek…</p>;
   if (account === null) {
-    if (settings || !embedded) return <TopShelfSignIn />;
+    if (settings || !embedded) return <TopShelfSignIn next={embedded ? TOPSHELF_COMMUNITY_RETURN_PATH : TOPSHELF_COMMUNITY_SETTINGS_PATH} />;
     return <p className="c-empty">Connect OnePeek in Community Settings.</p>;
   }
   return <CommunityAccount key={account} settings={settings} embedded={embedded} />;
@@ -48,7 +49,7 @@ function CommunityAccount({ settings, embedded }: { settings: boolean; embedded:
   if (!profile) return (
     <div className="c-empty">
       <p>Create a username and display name in Community Settings.</p>
-      {!embedded && <Link className="c-btn" href="/chat/community?settings=1">Community Settings</Link>}
+      {!embedded && <Link className="c-btn" href={TOPSHELF_COMMUNITY_SETTINGS_PATH}>Community Settings</Link>}
     </div>
   );
   return <CommunityDirectory profile={profile} />;

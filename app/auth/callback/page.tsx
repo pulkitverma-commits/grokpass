@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { safeNextPath } from '@/lib/auth';
-import { isTopShelfAgent, topShelfAuthLink, TOPSHELF_AUTH_ERROR, TOPSHELF_CHAT_PATH, TOPSHELF_PENDING_INVITE } from '@/lib/topshelf-chat';
+import { isTopShelfAgent, topShelfAuthLink, TOPSHELF_AUTH_ERROR, TOPSHELF_CHAT_PATH, TOPSHELF_COMMUNITY_RETURN_PATH, TOPSHELF_COMMUNITY_SETTINGS_PATH, TOPSHELF_PENDING_INVITE } from '@/lib/topshelf-chat';
 
 function loginWithError(next: string, message: string) {
   const url = new URL('/login', window.location.origin);
@@ -30,13 +30,14 @@ export default function AuthCallbackPage() {
     async function finish() {
       const params = originalQuery.current ??= new URLSearchParams(window.location.search);
       const next = safeNextPath(params.get('next'));
-      const topShelf = next === TOPSHELF_CHAT_PATH;
+      const community = next === TOPSHELF_COMMUNITY_RETURN_PATH;
+      const topShelf = next === TOPSHELF_CHAT_PATH || community;
       const code = params.get('code');
       let errorMessage = params.get('error_description') || params.get('error') || '';
 
       if (topShelf && !isTopShelfAgent(navigator.userAgent)) {
         window.history.replaceState(window.history.state, '', '/auth/callback');
-        setReturnToTopShelf(errorMessage ? null : topShelfAuthLink(code));
+        setReturnToTopShelf(errorMessage ? null : topShelfAuthLink(code, next));
         return;
       }
 
@@ -65,7 +66,8 @@ export default function AuthCallbackPage() {
       if (cancelled) return;
       if (topShelf) {
         if (errorMessage) sessionStorage.setItem(TOPSHELF_AUTH_ERROR, '1');
-        window.location.replace(sessionStorage.getItem(TOPSHELF_PENDING_INVITE) ? '/chat/join' : '/chat');
+        window.location.replace(community ? TOPSHELF_COMMUNITY_SETTINGS_PATH :
+          sessionStorage.getItem(TOPSHELF_PENDING_INVITE) ? '/chat/join' : '/chat/topshelf');
         return;
       }
       if (errorMessage) router.replace(loginWithError(next, errorMessage));

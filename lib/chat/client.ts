@@ -23,7 +23,7 @@ const client = createChatClient(createWebPlatform({ supabase, keystore: ks }));
 export const {
   ensureSession, ensureDevice, listDevices, revokeDevice,
   forgetRoom, messages, dropMessage,
-  createRoom, myRooms, setRoomName, createInvite, listInvites, revokeInvite, peekInvite, redeemInvite, members,
+  createRoom, createCommunityRoom, acceptCommunityRoom, myRooms, setRoomName, createInvite, listInvites, revokeInvite, peekInvite, redeemInvite, members,
   admitPending, commitRemovals, removeMember,
   send, sendScreenshotAlert, markViewed, notifyRoom, sync, markOpened, setTimer,
   safetyNumberWith, markVerified,

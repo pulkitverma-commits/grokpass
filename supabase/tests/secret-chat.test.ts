@@ -11,6 +11,7 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const stubs = readFileSync(path.join(here, 'supabase-stubs.sql'), 'utf8');
 const migration = readFileSync(path.join(here, '../migrations/006_secret_chat.sql'), 'utf8');
 const topShelfMigration = readFileSync(path.join(here, '../migrations/20261206190113_topshelf_chat_accounts.sql'), 'utf8');
+const communityMigration = readFileSync(path.join(here, '../migrations/20261218183510_topshelf_community_directory.sql'), 'utf8');
 
 const ALICE = '00000000-0000-4000-8000-00000000000a';
 const BOB = '00000000-0000-4000-8000-00000000000b';
@@ -63,12 +64,65 @@ beforeAll(async () => {
   await db.exec(stubs);
   await db.exec(migration);
   await db.exec(topShelfMigration);
+  await db.exec(communityMigration);
   await sys(`insert into auth.users(id) values ($1), ($2), ($3)`, [ALICE, BOB, EVE]);
 }, 60_000);
 
 beforeEach(async () => {
   await sys(`truncate public.chat_rooms, public.chat_devices, public.chat_rate_limits, public.chat_security_events,
-             public.chat_storage_trash, public.topshelf_chat_profiles, realtime.messages cascade`);
+             public.chat_storage_trash, public.topshelf_chat_profiles, onepeek_private.community_people, realtime.messages cascade`);
+});
+
+describe('OnePeek Community', () => {
+  const setProfile = 'select public.topshelf_community_set_profile($1, $2, null, $3)';
+
+  it('requires a profile and finds users by name or by verified opted-in email without exposing account IDs', async () => {
+    await expect(as(null, 'select * from public.topshelf_community_people()')).rejects.toThrow(/permission denied/);
+    await expect(as(ALICE, 'select * from public.topshelf_community_people()', [], true)).rejects.toThrow(/account_required/);
+    await expect(as(ALICE, 'select * from public.topshelf_community_people()')).rejects.toThrow(/profile_required/);
+    await as(ALICE, setProfile, ['alice', 'Alice', false]);
+    await as(BOB, setProfile, ['bob', 'Bob Morgan', true]);
+    await expect(as(EVE, setProfile, ['BOB', 'Someone else', true])).rejects.toThrow(/duplicate key/);
+    await sys('update auth.users set email = $1, email_confirmed_at = now() where id = $2', ['bob@example.test', BOB]);
+    await as(BOB, 'select * from public.topshelf_community_people()');
+    for (const query of ['@bo', 'Morgan', 'bob@example.test']) {
+      expect(await as(ALICE, 'select * from public.topshelf_community_people($1)', [query]))
+        .toEqual([{ username: 'bob', display_name: 'Bob Morgan', photo: null, online: true }]);
+    }
+    await as(BOB, setProfile, ['bob', 'Bob Morgan', false]);
+    expect(await as(ALICE, 'select * from public.topshelf_community_people($1)', ['bob@example.test'])).toEqual([]);
+  });
+
+  it('adds only the addressed account and its chosen device to the MLS room', async () => {
+    await as(ALICE, setProfile, ['alice', 'Alice', false]);
+    await as(BOB, setProfile, ['bob', 'Bob Morgan', false]);
+    const [aDev, bDev, eveDev] = [await device(ALICE), await device(BOB), await device(EVE)];
+    const create = 'select public.topshelf_community_create($1, $2) as id';
+    const accept = 'select * from public.topshelf_community_accept($1, $2, $3)';
+    const { id } = await one(ALICE, create, [aDev, 'bob']);
+    await expect(as(BOB, create, [bDev, 'alice'])).rejects.toThrow(/community_room_exists/);
+    expect(await as(EVE, 'select * from public.topshelf_community_rooms()')).toEqual([]);
+    await expect(as(EVE, accept, [id, eveDev, KP])).rejects.toThrow(/room_unavailable/);
+    await expect(as(BOB, accept, [id, eveDev, KP])).rejects.toThrow(/device_not_found/);
+    await expect(as(ALICE, 'select public.chat_create_invite($1, $2)', [id, crypto.randomUUID()])).rejects.toThrow(/addressed_room/);
+    const pin = await one(BOB, accept, [id, bDev, KP]);
+    expect(pin.owner_device).toBe(aDev);
+    expect(pin.owner_key_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(await one(BOB, accept, [id, bDev, KP])).toEqual(pin);
+    await as(ALICE, "select public.chat_send($1, $2, $3, 'commit', 0, $4::bytea, null, null, array[$5::uuid])",
+      [id, aDev, crypto.randomUUID(), CT('commit-add-bob'), bDev]);
+    expect((await as(BOB, 'select * from public.topshelf_community_rooms()'))[0].membership).toBe('active');
+    await expect(fetchMsgs(EVE, id, eveDev)).rejects.toThrow(/not_a_member/);
+  });
+
+  it('allows the addressed person to decline a pending room', async () => {
+    await as(ALICE, setProfile, ['alice', 'Alice', false]);
+    await as(BOB, setProfile, ['bob', 'Bob', false]);
+    const { id } = await one(ALICE, 'select public.topshelf_community_create($1, $2) as id', [await device(ALICE), 'bob']);
+    await expect(as(EVE, 'select public.topshelf_community_decline($1)', [id])).rejects.toThrow(/room_unavailable/);
+    await as(BOB, 'select public.topshelf_community_decline($1)', [id]);
+    expect(await as(ALICE, 'select * from public.topshelf_community_rooms()')).toEqual([]);
+  });
 });
 
 describe('TopShelf accounts', () => {

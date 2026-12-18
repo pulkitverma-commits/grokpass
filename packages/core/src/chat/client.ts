@@ -306,6 +306,11 @@ export function createChatClient<S extends SupabaseSession = SupabaseSession>(pl
       p_device: dev.id, p_kind: opts.kind, p_ttl_s: opts.ttl, p_expiry_mode: opts.mode,
       p_room_lifetime_s: opts.lifetime, p_access_code: opts.accessCode || null,
     });
+    await initializeOwnerRoom(roomId, dev, opts);
+    return roomId;
+  }
+
+  async function initializeOwnerRoom(roomId: string, dev: DeviceRecord, opts: { name?: string | null; nickname?: string | null }) {
     const kp = await mls.newKeyPackage(dev.id, dev.signing);
     const state = await mls.createRoom(roomId, kp);
     await saveState(roomId, state);
@@ -316,7 +321,38 @@ export function createChatClient<S extends SupabaseSession = SupabaseSession>(pl
     // is for the record only: a member who joins later cannot read traffic from before their
     // Welcome, which is why admitPending() announces the owner's nickname again after each admit.
     if (nickname) await withRoomLock(roomId, () => sendControl(roomId, { t: 'nick', name: nickname }));
+  }
+
+  async function createCommunityRoom(recipient: string, nickname: string) {
+    await inviteSession(true);
+    const dev = await ensureDevice();
+    const roomId = await rpc<string>('topshelf_community_create', { p_device: dev.id, p_recipient: recipient });
+    await initializeOwnerRoom(roomId, dev, { nickname });
     return roomId;
+  }
+
+  async function acceptCommunityRoom(roomId: string, nickname: string) {
+    await inviteSession(true);
+    const dev = await ensureDevice();
+    return withRoomLock(roomId, async () => {
+      if (await loadState(roomId)) return roomId;
+      const pendingKey = roomKey(roomId, 'pending');
+      let pending = await ks.get<PendingJoin>(pendingKey);
+      if (!pending) {
+        const kp = await mls.newKeyPackage(dev.id, dev.signing);
+        pending = { publicBytes: kp.publicBytes, privatePackage: kp.privatePackage, nickname: nickname.trim().slice(0, 40) };
+        // Keep the private half before submitting so a response lost in transit can be retried.
+        await ks.put(pendingKey, pending);
+      }
+      const [owner] = await rpc<{ owner_device: string; owner_key_hash: string }[]>('topshelf_community_accept', {
+        p_room: roomId, p_device: dev.id, p_package: toBytea(pending.publicBytes),
+      });
+      if (!owner || !mls.isDeviceId(owner.owner_device) || !/^[a-f0-9]{64}$/.test(owner.owner_key_hash)) {
+        throw new ChatError('bad_owner_pin');
+      }
+      await ks.put(roomKey(roomId, 'ownerPin'), { pin: { deviceId: owner.owner_device, keyHash: owner.owner_key_hash } } satisfies StoredPin);
+      return roomId;
+    });
   }
 
   async function myRooms(): Promise<RoomSummary[]> {
@@ -1167,7 +1203,7 @@ export function createChatClient<S extends SupabaseSession = SupabaseSession>(pl
   return {
     ensureSession, ensureDevice, listDevices, revokeDevice,
     forgetRoom, messages, dropMessage,
-    createRoom, myRooms, setRoomName, createInvite, listInvites, revokeInvite, peekInvite, redeemInvite, members,
+    createRoom, createCommunityRoom, acceptCommunityRoom, myRooms, setRoomName, createInvite, listInvites, revokeInvite, peekInvite, redeemInvite, members,
     admitPending, commitRemovals, removeMember,
     send, sendScreenshotAlert, sendFile, openFile, markViewed, notifyRoom, sync, markOpened, setTimer,
     safetyNumberWith, markVerified,

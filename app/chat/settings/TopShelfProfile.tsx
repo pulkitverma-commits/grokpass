@@ -1,26 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { getTopShelfProfile, saveTopShelfProfile, TOPSHELF_AVATARS, type TopShelfProfile } from '@/lib/topshelf-profile';
-
-// Resize and re-encode so the account never stores the original file or its metadata.
-async function profilePhoto(file: File) {
-  if (file.size > 10 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('invalid');
-  const image = await createImageBitmap(file);
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 192;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('unavailable');
-    const side = Math.min(image.width, image.height);
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, 192, 192);
-    context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 192, 192);
-    const photo = canvas.toDataURL('image/jpeg', 0.8);
-    if (photo.length > 65_000) throw new Error('too_large');
-    return photo;
-  } finally { image.close(); }
-}
+import { getTopShelfProfile, saveTopShelfProfile, profilePhoto, TOPSHELF_AVATARS, type TopShelfProfile } from '@/lib/topshelf-profile';
 
 export function TopShelfProfileEditor({ userId }: { userId: string }) {
   const [profile, setProfile] = useState<TopShelfProfile>({ username: '', avatar: 'iris', photo: null });

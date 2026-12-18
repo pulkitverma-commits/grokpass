@@ -15,7 +15,7 @@ do $$ begin
 
 grant usage on schema public, extensions, auth, storage, realtime to anon, authenticated, service_role;
 
-create table auth.users (id uuid primary key, email text, is_anonymous boolean default false,
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, is_anonymous boolean default false,
   raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}', created_at timestamptz default now());
 
 -- Supabase reads the caller from the JWT; tests set it with set_config('request.jwt.claim.sub', ...).

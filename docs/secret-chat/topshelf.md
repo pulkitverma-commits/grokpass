@@ -12,3 +12,9 @@ TopShelf embeds the OnePeek chat pages from `onepeek.io`. The browser client sti
 The regular OnePeek join RPC rejects TopShelf account-only invites. The TopShelf join RPC rejects anonymous accounts and leaves an invite unused after a refused join. Both paths use the same room, access code, membership and MLS functions. The app opens its join link through the registered `topshelf://` scheme.
 
 A OnePeek account UUID identifies each profile. Its owner can set a username, avatar colour and optional resized photo. The username goes to members in the existing encrypted nickname message when creating or joining a conversation. Profile photos and avatar choices stay in the owner's profile table. Existing OnePeek guest invites keep their current behavior.
+
+## Community staging
+
+The staged route is `/chat/community` and its profile settings are at `/chat/community?settings=1`. The directory uses OnePeek accounts, and both messages and attachments use the existing MLS room transport. An addressed request requires the recipient's OnePeek account and a registered device. Broad invite links are disabled for those rooms.
+
+Apply the Community migration in an isolated OnePeek test project and verify profile discovery, an offline request, recipient consent, and message and attachment delivery before switching the Mac client to the new route. Existing TopShelf and OnePeek profiles use different account IDs. Moving old history requires proving control of both accounts and importing on a client that can encrypt to the recipient's OnePeek room.

@@ -109,11 +109,41 @@ beforeAll(async () => {
   await db.exec(readFileSync(path.join(root, 'supabase/tests/supabase-stubs.sql'), 'utf8'));
   await db.exec(readFileSync(path.join(root, 'supabase/migrations/006_secret_chat.sql'), 'utf8'));
   await db.exec(readFileSync(path.join(root, 'supabase/migrations/20261206190113_topshelf_chat_accounts.sql'), 'utf8'));
+  await db.exec(readFileSync(path.join(root, 'supabase/migrations/20261218183510_topshelf_community_directory.sql'), 'utf8'));
 }, 60_000);
 
 const tokenOf = (link: string) => link.split('#')[1];
 
 describe('Secret Chat end to end (two browsers)', () => {
+  it('addresses a OnePeek Community room by username and delivers MLS ciphertext to the consenting recipient', async () => {
+    const alice = await browser('community-alice', '10000000-0000-4000-8000-0000000000a6');
+    const bob = await browser('community-bob', '20000000-0000-4000-8000-0000000000b6');
+    const stranger = await browser('community-stranger', '30000000-0000-4000-8000-0000000000c6');
+    for (const user of [alice, bob]) {
+      const response = await user.fake.rpc('topshelf_community_set_profile', {
+        p_username: user.name.replace('-', '_'), p_name: user.name, p_photo: null, p_find_email: false,
+      });
+      expect(response.error).toBeNull();
+    }
+    const room = await on(alice, c => c.createCommunityRoom('community_bob', 'Alice'));
+    await expect(on(stranger, c => c.acceptCommunityRoom(room, 'Stranger'))).rejects.toMatchObject({ code: 'room_unavailable' });
+    await on(bob, c => c.acceptCommunityRoom(room, 'Bob'));
+    await on(alice, c => c.admitPending(room));
+    await on(bob, c => c.sync(room));
+    await on(alice, c => c.send(room, 'An offline delivery for Bob', 60));
+    await on(bob, c => c.sync(room));
+    expect(await on(bob, c => c.messages(room))).toEqual(expect.arrayContaining([
+      expect.objectContaining({ body: 'An offline delivery for Bob' }),
+    ]));
+    expect(lastSql.filter(call => call.fn === 'chat_send').map(call => JSON.stringify(call.args)).join(''))
+      .not.toContain('An offline delivery for Bob');
+    const attachment = await on(alice, c => c.sendFile(room, new File(['private file contents'], 'brief.txt', { type: 'text/plain' }), 60, false));
+    await on(bob, c => c.sync(room));
+    const received = (await on(bob, c => c.messages(room))).find(message => message.id === attachment.id);
+    expect(received?.file?.name).toBe('brief.txt');
+    expect(await (await on(bob, c => c.openFile(room, received!))).text()).toBe('private file contents');
+  });
+
   it('joins from a TopShelf invite with two real accounts and exchanges an encrypted message', async () => {
     const alice = await browser('topshelf-alice', '10000000-0000-4000-8000-0000000000a0');
     const bob = await browser('topshelf-bob', '20000000-0000-4000-8000-0000000000b0');

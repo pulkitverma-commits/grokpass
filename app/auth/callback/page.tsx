@@ -17,11 +17,11 @@ export default function AuthCallbackPage() {
   const router = useRouter();
   const originalQuery = useRef<URLSearchParams | null>(null);
   const exchange = useRef<ReturnType<NonNullable<typeof supabase>['auth']['exchangeCodeForSession']> | null>(null);
-  const [returnToTopShelf, setReturnToTopShelf] = useState<string | null>();
+  const [returnToTopShelf, setReturnToTopShelf] = useState<{ link: string; community: boolean } | null>();
 
   useEffect(() => {
     // Keep the return button available if the browser blocks an automatic app launch.
-    if (returnToTopShelf) window.open(returnToTopShelf, '_blank', 'noopener,noreferrer');
+    if (returnToTopShelf) window.open(returnToTopShelf.link, '_blank', 'noopener,noreferrer');
   }, [returnToTopShelf]);
 
   useEffect(() => {
@@ -37,7 +37,8 @@ export default function AuthCallbackPage() {
 
       if (topShelf && !isTopShelfAgent(navigator.userAgent)) {
         window.history.replaceState(window.history.state, '', '/auth/callback');
-        setReturnToTopShelf(errorMessage ? null : topShelfAuthLink(code, next));
+        const link = errorMessage ? null : topShelfAuthLink(code, next);
+        setReturnToTopShelf(link ? { link, community } : null);
         return;
       }
 
@@ -82,9 +83,9 @@ export default function AuthCallbackPage() {
     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
       {returnToTopShelf === undefined ? <p>Finishing your secure sign-in…</p> : returnToTopShelf ? (
         <div style={{ textAlign: 'center' }}>
-          <h1>Finish signing in to Chat Securely</h1>
+          <h1>{returnToTopShelf.community ? 'Finish signing in to TopShelf Community' : 'Finish signing in to Chat Securely'}</h1>
           <p>If TopShelf didn’t open automatically, return to the app to finish signing in.</p>
-          <a href={returnToTopShelf}>Return to TopShelf</a>
+          <a href={returnToTopShelf.link}>Return to TopShelf</a>
         </div>
       ) : <p>Sign-in couldn’t finish. Return to TopShelf and try again.</p>}
     </main>

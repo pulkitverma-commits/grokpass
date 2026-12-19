@@ -223,7 +223,7 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
       ) : (
         <>
           {community && mode === 'code' && <h2 className="c-account-step">Sign in with an email code</h2>}
-          <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required /></label>
+          <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" placeholder={community ? 'name@example.com' : undefined} maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required /></label>
           {(mode === 'login' || mode === 'signup') && <label className="c-field"><span>Password</span><input className="c-input" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={mode === 'signup' ? 8 : undefined} required /></label>}
           {mode === 'code' && <p className="c-hint">Use an existing account or create one with this address.</p>}
           <button className="c-btn block" disabled={busy || !supabase || (mode === 'code' && resendDelay > 0)}>

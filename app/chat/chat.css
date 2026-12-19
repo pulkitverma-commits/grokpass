@@ -266,6 +266,8 @@ a.c-row:hover { background: var(--c-fill); }
 .c-community-account-form .c-account-step { margin: 16px 0 4px; font-size: 16px; }
 .c-community-account-form .c-topshelf-providers[role='group'] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .c-community-account-form .c-topshelf-providers[role='group'] button { min-height: 54px; text-align: left; }
+.c-community-account-form .c-btn.block { background: #5844bc; border-color: #7260da; color: #fff; }
+.c-community-account-form .c-btn.block:hover:not(:disabled) { background: #6650ce; }
 @media (max-width: 350px) {
   .c-community-account-form .c-topshelf-providers[role='group'] { grid-template-columns: 1fr; }
 }

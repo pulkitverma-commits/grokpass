@@ -15,6 +15,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 10px clamp(14px, 3vw, 24px);
+  background: linear-gradient(110deg, #202346, #101423 85%);
   border-bottom: 1px solid #fcfaff18;
   color: #bdbbd4;
 }

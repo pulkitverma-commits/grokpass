@@ -262,15 +262,7 @@ a.c-row:hover { background: var(--c-fill); }
   text-align: left;
 }
 .c-community-account-form .c-provider-choice small { color: var(--c-muted); }
-.chat.c-topshelf .c-community-account-form { max-width: 480px; padding: clamp(14px, 4vw, 24px); margin: 12px auto; }
 .c-community-account-form .c-account-step { margin: 16px 0 4px; font-size: 16px; }
-.c-community-account-form .c-topshelf-providers[role='group'] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.c-community-account-form .c-topshelf-providers[role='group'] button { min-height: 54px; text-align: left; }
-.c-community-account-form .c-btn.block { background: #5844bc; border-color: #7260da; color: #fff; }
-.c-community-account-form .c-btn.block:hover:not(:disabled) { background: #6650ce; }
-@media (max-width: 350px) {
-  .c-community-account-form .c-topshelf-providers[role='group'] { grid-template-columns: 1fr; }
-}
 body:has(.chat.c-topshelf) .onepeek-agent { display: none; }
 .c-profile-fields { min-width: 0; border: 0; padding: 0; margin: 8px 0 0; }
 .c-profile-avatar { display: grid; place-items: center; color: #fff; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; }

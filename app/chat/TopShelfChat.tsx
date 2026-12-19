@@ -6,6 +6,7 @@ import { authCallbackUrl } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { opensTopShelfSignIn, TOPSHELF_AUTH_ERROR, TOPSHELF_CHAT_PATH, TOPSHELF_COMMUNITY_RETURN_PATH,
   TOPSHELF_COMMUNITY_SETTINGS_PATH } from '@/lib/topshelf-chat';
+import communityStyles from './community/account.module.css';
 
 export const TopShelfChatContext = createContext<{ embedded: boolean; account: User | null | undefined }>({
   embedded: false, account: undefined,
@@ -176,6 +177,75 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
     }
   }
 
+  function changeEmail() {
+    setCodeAddress(''); setCode(''); setEmail(''); setResendDelay(0); setMessage('');
+  }
+
+  if (community && !privateTest) return (
+    <section className={communityStyles.window} aria-label="TopShelf Community settings">
+      <header className={communityStyles.header}>
+        <span className={communityStyles.brand}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/topshelf-community-mark.png" width={24} height={24} alt="" /> TopShelf Settings
+        </span>
+        <span>Community</span>
+      </header>
+      <div className={communityStyles.content}>
+        <h1>{COMMUNITY_ACCOUNT_TITLE}</h1>
+        <p>Sign in to message people and share files on TopShelf.</p>
+        <div className={communityStyles.panels}>
+          <form className={communityStyles.panel} onSubmit={event => { event.preventDefault(); void sendCode(email); }}>
+            <h2>Choose how to sign in</h2>
+            <div className={communityStyles.providers} role="group" aria-label="Sign-in options">
+              {PROVIDERS.map(([provider, name, detail]) => (
+                <button className={communityStyles.provider} key={provider} type="button" disabled={busy || !supabase}
+                  onClick={() => providerSignIn(provider, name)}>
+                  {provider === 'google' ? <span className={communityStyles.google} aria-hidden="true">G</span> :
+                    <span className={communityStyles.microsoft} aria-hidden="true"><i /><i /><i /><i /></span>}
+                  <span>Continue with {name}{detail && <small>{detail}</small>}</span><span className={communityStyles.arrow} aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
+            {providerLink && <a className={communityStyles.link} href={providerLink.url} rel="noreferrer">Open {providerLink.name} sign-in</a>}
+            <div className={communityStyles.divider}>or use your email</div>
+            <label htmlFor="topshelf-community-email">Email address</label>
+            <div className={communityStyles.emailControls}>
+              <input id="topshelf-community-email" type="email" autoComplete="email" placeholder="name@example.com"
+                maxLength={254} required value={email} onChange={event => setEmail(event.target.value)} />
+              <button className={communityStyles.primary} disabled={busy || !supabase || resendDelay > 0}>Send code</button>
+            </div>
+            <p className={communityStyles.caption}>Use an existing account or create one with this address.</p>
+          </form>
+          <form className={communityStyles.panel} onSubmit={event => { event.preventDefault(); void verifyCode(); }}>
+            <h2>Enter your email code</h2>
+            <p className={communityStyles.verificationNote}>{codeAddress ? <>Enter the code sent to <strong>{codeAddress}</strong> to finish signing in.</> : 'Request a code to verify your email address.'}</p>
+            <label htmlFor="topshelf-community-code">One-time email code</label>
+            <input id="topshelf-community-code" className={communityStyles.code} inputMode="numeric" autoComplete="one-time-code"
+              placeholder="00000000" pattern="[0-9]{6,10}" value={code} disabled={!codeAddress || busy}
+              onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 10))} />
+            <button className={`${communityStyles.primary} ${communityStyles.verify}`} disabled={busy || !supabase || !codeAddress || code.length < 6}>
+              Verify email
+            </button>
+            <div className={communityStyles.links}>
+              <button className={communityStyles.link} type="button" onClick={changeEmail} disabled={busy || !codeAddress}>Use a different email</button>
+              <button className={communityStyles.link} type="button" onClick={() => sendCode(codeAddress)} disabled={busy || !codeAddress || resendDelay > 0}>
+                {resendDelay > 0 ? `Resend in ${resendDelay}s` : 'Resend code'}
+              </button>
+            </div>
+            <div className={communityStyles.mail}>
+              <small>TopShelf Community email</small>
+              <strong>Your TopShelf Community sign-in code</strong>
+              <small>Use the code only in TopShelf.</small>
+            </div>
+          </form>
+        </div>
+        {message && <p role={failed ? 'alert' : 'status'} className={failed ? communityStyles.error : communityStyles.feedback}>{message}</p>}
+        {!supabase && <p role="alert" className={communityStyles.error}>TopShelf Community sign-in is unavailable.</p>}
+        <p className={communityStyles.footer}>Google and Microsoft open their official sign-in pages in your browser.</p>
+      </div>
+    </section>
+  );
+
   return (
     <form className={`c-card c-topshelf-form${community ? ' c-community-account-form' : ''}`} onSubmit={submit}>
       <h1 className="c-h1">{community ? COMMUNITY_ACCOUNT_TITLE : 'Sign in to OnePeek'}</h1>
@@ -213,9 +283,7 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
             {busy ? 'Checking…' : 'Verify email'}
           </button>
           <div className="c-topshelf-providers">
-            <button className="c-btn ghost sm" type="button" disabled={busy} onClick={() => {
-              setCodeAddress(''); setCode(''); setEmail(''); setResendDelay(0); setMessage('');
-            }}>Use a different email</button>
+            <button className="c-btn ghost sm" type="button" disabled={busy} onClick={changeEmail}>Use a different email</button>
             <button className="c-btn ghost sm" type="button" disabled={busy || resendDelay > 0}
               onClick={() => sendCode(codeAddress)}>{resendDelay > 0 ? `Resend in ${resendDelay}s` : 'Resend code'}</button>
           </div>

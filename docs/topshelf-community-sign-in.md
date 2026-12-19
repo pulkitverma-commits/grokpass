@@ -4,6 +4,6 @@ The Community settings page uses OnePeek’s Supabase sessions for Google, Micro
 
 In the OnePeek preview project, configure Google and Azure providers. For Microsoft, the Entra registration must support personal Microsoft accounts and use the Supabase callback URL shown by the provider settings. Allow the OnePeek preview’s auth callback URL in Supabase before testing OAuth.
 
-Use `supabase/templates/community-magic-link.html` for the Magic Link email template and `supabase/templates/community-confirmation.html` for Confirm Signup. Set their subjects to **Your TopShelf Community sign-in code** and **Verify your TopShelf Community account**, respectively. Configure a verified sender with the project’s SMTP provider. Both templates include the Supabase-generated code and the confirmation link so existing link and password flows continue to work.
+Community email codes use the existing OnePeek transactional mailer. Configure `MANDRILL_API_KEY` or `RESEND_API_KEY`, `EMAIL_FROM`, and the Supabase service role on the server. The Community endpoint uses Supabase’s generated one-time code and the client verifies it with Supabase Auth. Email link and password flows continue to use the project’s existing Auth templates.
 
 Test a new Microsoft address, an existing address, an incorrect code, resend, and the return from the browser before enabling this flow for users.

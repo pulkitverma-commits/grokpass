@@ -84,14 +84,25 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
     setProviderLink(null);
     setMessage('');
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: address,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: authCallbackUrl(window.location.origin, next),
-        },
-      });
-      if (error) throw error;
+      if (community) {
+        const response = await fetch('/api/chat/community/code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: address }),
+        });
+        if (response.status === 429) {
+          setFailed(true);
+          setMessage('Too many code requests. Wait a minute before trying again.');
+          return;
+        }
+        if (!response.ok) throw new Error('Could not send Community code');
+      } else {
+        const { error } = await supabase.auth.signInWithOtp({
+          email: address,
+          options: { emailRedirectTo: authCallbackUrl(window.location.origin, next) },
+        });
+        if (error) throw error;
+      }
       setCodeAddress(address);
       setCode('');
       setResendDelay(60);

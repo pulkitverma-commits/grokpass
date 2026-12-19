@@ -34,7 +34,10 @@ export async function POST(req: Request) {
     // Supabase issues and verifies the OTP and enforces its expiry. OnePeek only delivers it.
     const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email });
     const code = data?.properties?.email_otp;
-    if (error || !code || !/^\d{6}$/.test(code)) return fail('code_unavailable', 503);
+    if (error || !code || !/^\d{6,10}$/.test(code)) {
+      console.warn('Community email code: Supabase did not issue a supported code');
+      return fail('code_unavailable', 503);
+    }
 
     const title = 'Your TopShelf Community sign-in code';
     const instructions = 'Enter this one-time code in TopShelf Community to verify your email address.';
@@ -49,9 +52,13 @@ export async function POST(req: Request) {
         foot: 'TopShelf Community · Powered by OnePeek',
       }),
     });
-    if (!delivery.ok) return fail('code_unavailable', 503);
+    if (!delivery.ok) {
+      console.warn('Community email code: transactional mail delivery failed');
+      return fail('code_unavailable', 503);
+    }
     return json({ ok: true });
   } catch {
+    console.warn('Community email code: request failed');
     return fail('code_unavailable', 503);
   }
 }

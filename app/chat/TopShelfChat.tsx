@@ -114,7 +114,7 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
   }
 
   async function verifyCode() {
-    if (!supabase || busy || !codeAddress || !/^\d{6}$/.test(code)) return;
+    if (!supabase || busy || !codeAddress || !/^\d{6,10}$/.test(code)) return;
     setBusy(true);
     setFailed(false);
     setMessage('');
@@ -204,10 +204,10 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
         <>
           <h2 className="c-account-step">Enter your email code</h2>
           <p className="c-hint">Enter the code sent to <strong>{codeAddress}</strong>.</p>
-          <label className="c-field"><span>Six-digit email code</span><input className="c-input" type="text" inputMode="numeric"
-            autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            pattern="[0-9]{6}" required /></label>
-          <button className="c-btn block" disabled={busy || !supabase || code.length !== 6}>
+          <label className="c-field"><span>One-time email code</span><input className="c-input" type="text" inputMode="numeric"
+            autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            pattern="[0-9]{6,10}" required /></label>
+          <button className="c-btn block" disabled={busy || !supabase || code.length < 6}>
             {busy ? 'Checking…' : 'Verify email'}
           </button>
           <div className="c-topshelf-providers">

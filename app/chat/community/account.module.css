@@ -71,4 +71,9 @@
 .content .footer, .content .feedback, .content .error { font-size: 12px; margin-top: 10px; }
 .content .footer { color: #adc0d7; }
 .content .error { color: #ffc1bd; }
-@media (max-width: 525px) { .panels { grid-template-columns: 1fr; } }
+@media (max-width: 525px) {
+  .panels { gap: 8px; }
+  .panel { padding: 10px; }
+  .emailControls { flex-direction: column; }
+}
+@media (max-width: 420px) { .panels { grid-template-columns: 1fr; } }

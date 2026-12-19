@@ -11,11 +11,13 @@ export const TopShelfChatContext = createContext<{ embedded: boolean; account: U
 });
 export const useTopShelfChat = () => useContext(TopShelfChatContext);
 
-const PROVIDERS = [['google', 'Google'], ['azure', 'Microsoft']] as const;
+const PROVIDERS = [['google', 'Google', ''], ['azure', 'Microsoft', 'Hotmail, Outlook or Live']] as const;
+const COMMUNITY_ACCOUNT_TITLE = 'TopShelf Community account';
 
 export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string }) {
   const privateTest = process.env.NEXT_PUBLIC_TOPSHELF_COMMUNITY_QA === '1';
-  const [mode, setMode] = useState<'login' | 'signup' | 'email'>('login');
+  const community = next !== TOPSHELF_CHAT_PATH;
+  const [mode, setMode] = useState<'login' | 'signup' | 'email' | 'code'>(community && !privateTest ? 'code' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,6 +25,15 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
   const [failed, setFailed] = useState(false);
   const [providerLink, setProviderLink] = useState<{ url: string; name: string } | null>(null);
   const [supportsPasskeys, setSupportsPasskeys] = useState(false);
+  const [codeAddress, setCodeAddress] = useState('');
+  const [code, setCode] = useState('');
+  const [resendDelay, setResendDelay] = useState(0);
+
+  useEffect(() => {
+    if (resendDelay <= 0) return;
+    const timer = setTimeout(() => setResendDelay(delay => delay - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendDelay]);
 
   useEffect(() => {
     setSupportsPasskeys(typeof window.PublicKeyCredential !== 'undefined');
@@ -36,6 +47,11 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || busy) return;
+    if (mode === 'code') {
+      if (codeAddress) await verifyCode();
+      else await sendCode(email);
+      return;
+    }
     setBusy(true);
     setFailed(false);
     setMessage('');
@@ -57,6 +73,47 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
     } catch {
       setFailed(true);
       setMessage('Couldn’t reach OnePeek. Check your connection and try again.');
+    } finally { setBusy(false); }
+  }
+
+  async function sendCode(enteredAddress: string) {
+    const address = enteredAddress.trim().toLowerCase();
+    if (!supabase || busy || resendDelay > 0 || !address) return;
+    setBusy(true);
+    setFailed(false);
+    setProviderLink(null);
+    setMessage('');
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: address,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: authCallbackUrl(window.location.origin, next),
+        },
+      });
+      if (error) throw error;
+      setCodeAddress(address);
+      setCode('');
+      setResendDelay(60);
+      setMessage(`Check ${address} for your Community sign-in code.`);
+    } catch {
+      setFailed(true);
+      setMessage('Couldn’t send a sign-in code. Check the address and try again.');
+    } finally { setBusy(false); }
+  }
+
+  async function verifyCode() {
+    if (!supabase || busy || !codeAddress || !/^\d{6}$/.test(code)) return;
+    setBusy(true);
+    setFailed(false);
+    setMessage('');
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({ email: codeAddress, token: code, type: 'email' });
+      if (error || !data.session) throw error ?? new Error('Missing session');
+      setCode('');
+    } catch {
+      setFailed(true);
+      setMessage('That code couldn’t be verified. Check the code or request a new one.');
     } finally { setBusy(false); }
   }
 
@@ -108,13 +165,16 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
   }
 
   return (
-    <form className="c-card c-topshelf-form" onSubmit={submit}>
-      <h1 className="c-h1">{privateTest ? 'Sign in to Community testing' : 'Sign in to OnePeek'}</h1>
-      <p className="c-sub">Your OnePeek account is your chat ID.</p>
-      {!privateTest && <div className="c-topshelf-providers" role="group" aria-label="Sign-in options">
-        {PROVIDERS.map(([provider, name]) => (
-          <button key={provider} type="button" className="c-btn ghost sm" disabled={busy || !supabase}
-            onClick={() => providerSignIn(provider, name)}>Continue with {name}</button>
+    <form className={`c-card c-topshelf-form${community ? ' c-community-account-form' : ''}`} onSubmit={submit}>
+      <h1 className="c-h1">{community ? COMMUNITY_ACCOUNT_TITLE : 'Sign in to OnePeek'}</h1>
+      <p className="c-sub">{community ? 'Sign in to message people and share files through OnePeek.' : 'Your OnePeek account is your chat ID.'}</p>
+      {!privateTest && !codeAddress && <div className="c-topshelf-providers" role="group" aria-label="Sign-in options">
+        {PROVIDERS.map(([provider, name, detail]) => (
+          <button key={provider} type="button" className="c-btn ghost sm c-provider-choice" disabled={busy || !supabase}
+            onClick={() => providerSignIn(provider, name)}>
+            <span>Continue with {name}</span>
+            {detail && <small>{detail}</small>}
+          </button>
         ))}
         {supportsPasskeys && <button type="button" className="c-btn ghost sm" disabled={busy || !supabase}
           onClick={passkeySignIn}>Use a passkey</button>}
@@ -122,14 +182,41 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
       {providerLink && <p className="c-hint" role="status">
         <a className="c-link" href={providerLink.url} rel="noreferrer">Open {providerLink.name} sign-in</a> in your browser. TopShelf will finish here.
       </p>}
-      {!privateTest && <div className="c-seg" role="group" aria-label="OnePeek account">
-        {([['login', 'Sign in'], ['signup', 'Create account'], ['email', 'Email link']] as const).map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={mode === key} onClick={() => { setMode(key); setMessage(''); setProviderLink(null); }} disabled={busy}>{label}</button>
+      {!privateTest && !codeAddress && <div className="c-seg" role="group" aria-label={community ? COMMUNITY_ACCOUNT_TITLE : 'OnePeek account'}>
+        {([['login', 'Sign in'], ['code', 'Email code'], ['signup', 'Create with password'], ['email', 'Email link']] as const).map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={mode === key} onClick={() => {
+            setMode(key); setMessage(''); setProviderLink(null); setCode(''); setCodeAddress('');
+          }} disabled={busy}>{label}</button>
         ))}
       </div>}
-      <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-      {mode !== 'email' && <label className="c-field"><span>Password</span><input className="c-input" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={mode === 'signup' ? 8 : undefined} required /></label>}
-      <button className="c-btn block" disabled={busy || !supabase}>{busy ? 'Working…' : mode === 'signup' ? 'Create account' : mode === 'email' ? 'Send sign-in link' : 'Sign in'}</button>
+      {mode === 'code' && codeAddress ? (
+        <>
+          <h2 className="c-account-step">Enter your email code</h2>
+          <p className="c-hint">Enter the code sent to <strong>{codeAddress}</strong>.</p>
+          <label className="c-field"><span>Six-digit email code</span><input className="c-input" type="text" inputMode="numeric"
+            autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            pattern="[0-9]{6}" required /></label>
+          <button className="c-btn block" disabled={busy || !supabase || code.length !== 6}>
+            {busy ? 'Checking…' : 'Verify email'}
+          </button>
+          <div className="c-topshelf-providers">
+            <button className="c-btn ghost sm" type="button" disabled={busy} onClick={() => {
+              setCodeAddress(''); setCode(''); setMessage('');
+            }}>Use a different email</button>
+            <button className="c-btn ghost sm" type="button" disabled={busy || resendDelay > 0}
+              onClick={() => sendCode(codeAddress)}>{resendDelay > 0 ? `Resend in ${resendDelay}s` : 'Resend code'}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+          {(mode === 'login' || mode === 'signup') && <label className="c-field"><span>Password</span><input className="c-input" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={mode === 'signup' ? 8 : undefined} required /></label>}
+          {mode === 'code' && <p className="c-hint">Use an existing account or create one with this address.</p>}
+          <button className="c-btn block" disabled={busy || !supabase || (mode === 'code' && resendDelay > 0)}>
+            {busy ? 'Working…' : mode === 'signup' ? 'Create account' : mode === 'email' ? 'Send sign-in link' : mode === 'code' ? (resendDelay > 0 ? `Send code in ${resendDelay}s` : 'Send code') : 'Sign in'}
+          </button>
+        </>
+      )}
       {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'c-error' : 'c-hint'}>{message}</p>}
       {!supabase && <p className="c-error" role="alert">OnePeek sign-in is unavailable.</p>}
     </form>

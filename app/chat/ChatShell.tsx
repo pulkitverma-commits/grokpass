@@ -116,7 +116,7 @@ export default function ChatShell({ children, embedded = false }: { children: Re
 
   return (
     <TopShelfChatContext.Provider value={{ embedded, account }}>
-    <div className={`chat${veiled ? ' c-veiled' : ''}${embedded ? ' c-topshelf' : ''}`}>
+    <div className={`chat${veiled ? ' c-veiled' : ''}${embedded || inCommunity ? ' c-topshelf' : ''}`}>
       {locked ? (
         <div className="c-lock" role="dialog" aria-label="Chats locked">
           <div>
@@ -135,7 +135,7 @@ export default function ChatShell({ children, embedded = false }: { children: Re
           <div className="gp-glow gp-glow-b" />
         </div>
         <div className={`c-shell${inConvo ? ' is-convo' : ''}`}>
-          {(!embedded || !inCommunity) && <header className="c-top">
+          {!inCommunity && <header className="c-top">
             <Link href={embedded ? '/chat' : '/'} className="c-brand" aria-label={embedded ? 'Chat Securely home' : 'OnePeek home'}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/onepeek-logo.svg" alt="OnePeek" width={91} height={24} />
@@ -158,7 +158,7 @@ export default function ChatShell({ children, embedded = false }: { children: Re
               : children}
           </main>
         </div>
-        {!inConvo && !embedded && <SiteFooter />}
+        {!inConvo && !embedded && !inCommunity && <SiteFooter />}
         </>
       )}
     </div>

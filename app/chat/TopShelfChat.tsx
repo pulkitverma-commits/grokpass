@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useState, type FormEvent } from '
 import type { User } from '@supabase/supabase-js';
 import { authCallbackUrl } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import { opensTopShelfSignIn, TOPSHELF_AUTH_ERROR, TOPSHELF_CHAT_PATH } from '@/lib/topshelf-chat';
+import { opensTopShelfSignIn, TOPSHELF_AUTH_ERROR, TOPSHELF_CHAT_PATH, TOPSHELF_COMMUNITY_RETURN_PATH,
+  TOPSHELF_COMMUNITY_SETTINGS_PATH } from '@/lib/topshelf-chat';
 
 export const TopShelfChatContext = createContext<{ embedded: boolean; account: User | null | undefined }>({
   embedded: false, account: undefined,
@@ -16,7 +17,7 @@ const COMMUNITY_ACCOUNT_TITLE = 'TopShelf Community account';
 
 export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string }) {
   const privateTest = process.env.NEXT_PUBLIC_TOPSHELF_COMMUNITY_QA === '1';
-  const community = next !== TOPSHELF_CHAT_PATH;
+  const community = next === TOPSHELF_COMMUNITY_RETURN_PATH || next === TOPSHELF_COMMUNITY_SETTINGS_PATH;
   const [mode, setMode] = useState<'login' | 'signup' | 'email' | 'code'>(community && !privateTest ? 'code' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -178,7 +179,7 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
   return (
     <form className={`c-card c-topshelf-form${community ? ' c-community-account-form' : ''}`} onSubmit={submit}>
       <h1 className="c-h1">{community ? COMMUNITY_ACCOUNT_TITLE : 'Sign in to OnePeek'}</h1>
-      <p className="c-sub">{community ? 'Sign in to message people and share files through OnePeek.' : 'Your OnePeek account is your chat ID.'}</p>
+      <p className="c-sub">{community ? 'Sign in to message people and share files on TopShelf.' : 'Your OnePeek account is your chat ID.'}</p>
       {!privateTest && !codeAddress && <div className="c-topshelf-providers" role="group" aria-label="Sign-in options">
         {PROVIDERS.map(([provider, name, detail]) => (
           <button key={provider} type="button" className="c-btn ghost sm c-provider-choice" disabled={busy || !supabase}
@@ -187,13 +188,14 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
             {detail && <small>{detail}</small>}
           </button>
         ))}
-        {supportsPasskeys && <button type="button" className="c-btn ghost sm" disabled={busy || !supabase}
+        {!community && supportsPasskeys && <button type="button" className="c-btn ghost sm" disabled={busy || !supabase}
           onClick={passkeySignIn}>Use a passkey</button>}
       </div>}
       {providerLink && <p className="c-hint" role="status">
-        <a className="c-link" href={providerLink.url} rel="noreferrer">Open {providerLink.name} sign-in</a> in your browser. TopShelf will finish here.
+        <a className="c-link" href={providerLink.url} rel="noreferrer">Open {providerLink.name} sign-in</a> in your browser.
+        {opensTopShelfSignIn(navigator.userAgent) && ' TopShelf will finish here.'}
       </p>}
-      {!privateTest && !codeAddress && <div className="c-seg" role="group" aria-label={community ? COMMUNITY_ACCOUNT_TITLE : 'OnePeek account'}>
+      {!privateTest && !community && !codeAddress && <div className="c-seg" role="group" aria-label="OnePeek account">
         {([['login', 'Sign in'], ['code', 'Email code'], ['signup', 'Create with password'], ['email', 'Email link']] as const).map(([key, label]) => (
           <button key={key} type="button" aria-pressed={mode === key} onClick={() => {
             setMode(key); setMessage(''); setProviderLink(null); setCode(''); setCodeAddress('');
@@ -212,7 +214,7 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
           </button>
           <div className="c-topshelf-providers">
             <button className="c-btn ghost sm" type="button" disabled={busy} onClick={() => {
-              setCodeAddress(''); setCode(''); setMessage('');
+              setCodeAddress(''); setCode(''); setEmail(''); setResendDelay(0); setMessage('');
             }}>Use a different email</button>
             <button className="c-btn ghost sm" type="button" disabled={busy || resendDelay > 0}
               onClick={() => sendCode(codeAddress)}>{resendDelay > 0 ? `Resend in ${resendDelay}s` : 'Resend code'}</button>
@@ -220,7 +222,8 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
         </>
       ) : (
         <>
-          <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+          {community && mode === 'code' && <h2 className="c-account-step">Sign in with an email code</h2>}
+          <label className="c-field"><span>Email</span><input className="c-input" type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required /></label>
           {(mode === 'login' || mode === 'signup') && <label className="c-field"><span>Password</span><input className="c-input" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={mode === 'signup' ? 8 : undefined} required /></label>}
           {mode === 'code' && <p className="c-hint">Use an existing account or create one with this address.</p>}
           <button className="c-btn block" disabled={busy || !supabase || (mode === 'code' && resendDelay > 0)}>
@@ -229,7 +232,7 @@ export function TopShelfSignIn({ next = TOPSHELF_CHAT_PATH }: { next?: string })
         </>
       )}
       {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'c-error' : 'c-hint'}>{message}</p>}
-      {!supabase && <p className="c-error" role="alert">OnePeek sign-in is unavailable.</p>}
+      {!supabase && <p className="c-error" role="alert">{community ? 'TopShelf Community' : 'OnePeek'} sign-in is unavailable.</p>}
     </form>
   );
 }

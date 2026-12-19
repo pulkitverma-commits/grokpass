@@ -26,10 +26,10 @@ export default function CommunityPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (account === undefined) return <p className="c-empty">Connecting to OnePeek…</p>;
+  if (account === undefined) return <p className="c-empty">Checking your TopShelf Community account…</p>;
   if (account === null) {
     if (settings || !embedded) return <TopShelfSignIn next={embedded ? TOPSHELF_COMMUNITY_RETURN_PATH : TOPSHELF_COMMUNITY_SETTINGS_PATH} />;
-    return <p className="c-empty">Connect OnePeek in Community Settings.</p>;
+    return <p className="c-empty">Sign in to your TopShelf Community account in Settings › Community.</p>;
   }
   return <CommunityAccount key={account} settings={settings} embedded={embedded} />;
 }
